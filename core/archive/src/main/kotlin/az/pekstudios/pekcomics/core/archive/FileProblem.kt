@@ -13,6 +13,9 @@ internal inline fun <T> readingFile(block: () -> T): PekResult<T> = try {
     PekResult.Success(block())
 } catch (e: IOException) {
     PekResult.Failure(e.toFileError())
+} catch (_: OutOfMemoryError) {
+    // One page asked for more than the phone has left. The app itself is fine.
+    PekResult.Failure(DataError.File.TooLarge)
 }
 
 internal fun IOException.toFileError(): DataError.File = when (this) {

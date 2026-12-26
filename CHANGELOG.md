@@ -5,6 +5,11 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.3] - 2026-12-27
+### Added
+- **Pages Become Pictures:** An open comic gives its pages as pictures, not larger than the screen needs. A page that stops halfway shows what is there.
+- **No Crash from Huge Pages:** The size of a page is checked before it takes memory. A gigantic one gives a clear error, and a large one is made smaller.
+
 ## [0.1.2] - 2026-12-27
 ### Added
 - **Open CBZ Files:** `core:archive` opens a comic from where it is, without copying it, and puts the pages in the right order: page 10 comes after page 9. No screen uses it yet.

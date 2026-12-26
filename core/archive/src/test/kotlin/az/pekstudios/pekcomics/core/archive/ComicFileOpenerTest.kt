@@ -164,6 +164,14 @@ class ComicFileOpenerTest {
     }
 
     @Test
+    fun `a page that does not fit into the memory is too large`() {
+        val huge = zipOf("1.jpg" to page("one")).withListEntry { putInt(it + UNPACKED_SIZE, Int.MAX_VALUE) }
+        val comic = open(huge, ArchiveLimits(pageBytes = Long.MAX_VALUE))
+
+        assertThat(comic.readPage(0)).isEqualTo(PekResult.Failure(DataError.File.TooLarge))
+    }
+
+    @Test
     fun `a broken page does not affect the others`() {
         val zip = zipOf("1.jpg" to page("one"), "2.jpg" to page("two"))
         val noise = zip.copyOf().also { it.fill(-1, fromIndex = FIRST_PAGE, toIndex = FIRST_PAGE + 3) }
@@ -196,35 +204,35 @@ class ComicFileOpenerTest {
         val channel = channelOf(zipOf("1.jpg" to page("one")))
         channel.close()
 
-        assertThat(ComicFileOpener().open(channel)).isEqualTo(PekResult.Failure(DataError.File.Unavailable))
+        assertThat(ComicFileOpener().openPack(channel)).isEqualTo(PekResult.Failure(DataError.File.Unavailable))
     }
 
     @Test
     fun `the file is closed with the comic, or at once when it cannot be opened`() {
         val good = channelOf(zipOf("1.jpg" to page("one")))
-        val comic = checkNotNull(ComicFileOpener().open(good).getOrNull())
+        val comic = checkNotNull(ComicFileOpener().openPack(good).getOrNull())
         assertThat(good.isOpen).isTrue()
         comic.close()
         assertThat(good.isOpen).isFalse()
 
         val bad = channelOf(page("no comic"))
-        ComicFileOpener().open(bad)
+        ComicFileOpener().openPack(bad)
         assertThat(bad.isOpen).isFalse()
     }
 
     private fun page(text: String) = text.toByteArray()
 
-    private fun ComicFile.pages() = List(pageCount) { readPage(it).text() }
+    private fun PagePack.pages() = List(pageCount) { readPage(it).text() }
 
     private fun PekResult<ByteArray>.text() = getOrNull()?.decodeToString()
 
-    private fun open(bytes: ByteArray, limits: ArchiveLimits = ArchiveLimits()): ComicFile {
-        val result = ComicFileOpener(limits).open(channelOf(bytes))
+    private fun open(bytes: ByteArray, limits: ArchiveLimits = ArchiveLimits()): PagePack {
+        val result = ComicFileOpener(limits).openPack(channelOf(bytes))
         return checkNotNull(result.getOrNull()) { "$result" }
     }
 
     private fun errorOf(bytes: ByteArray, limits: ArchiveLimits = ArchiveLimits()): DataError? =
-        (ComicFileOpener(limits).open(channelOf(bytes)) as? PekResult.Failure)?.error
+        (ComicFileOpener(limits).openPack(channelOf(bytes)) as? PekResult.Failure)?.error
 
     private fun channelOf(bytes: ByteArray): FileChannel =
         FileInputStream(folder.newFile().apply { writeBytes(bytes) }).channel
