@@ -19,5 +19,6 @@ dependencies {
 
     testImplementation(projects.platform.testing)
     testImplementation(libs.androidx.compose.ui.test.junit4)
+    testImplementation(libs.androidx.test.core)
     testImplementation(libs.robolectric)
 }
