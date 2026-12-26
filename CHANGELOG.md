@@ -5,6 +5,10 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.1] - 2026-12-27
+### Changed
+- **Duck Icon:** the app icon is now the PekSeries duck, holding a sign that says "PekComics". It also has a one-color version for phones with themed icons.
+
 ## [0.1.0] - 2026-12-27
 ### Added
 - **First App:** PekComics can be built and opened. It shows its name and has an icon of its own, but no comics yet.
