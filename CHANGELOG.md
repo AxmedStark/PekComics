@@ -5,6 +5,11 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.2] - 2026-12-27
+### Added
+- **Open CBZ Files:** `core:archive` opens a comic from where it is, without copying it, and puts the pages in the right order: page 10 comes after page 9. No screen uses it yet.
+- **Safe with Any File:** The number and the size of the pages are limited. A file that is damaged, locked, empty, too large or no comic gives a clear error, and one bad page doesn't affect the others.
+
 ## [0.1.1] - 2026-12-27
 ### Changed
 - **Duck Icon:** the app icon is now the PekSeries duck, holding a sign that says "PekComics". It also has a one-color version for phones with themed icons.
