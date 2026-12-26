@@ -45,6 +45,10 @@ include(":app")
 
 // Core
 include(":core:archive")
+include(":core:data")
+include(":core:database")
+include(":core:domain")
+include(":core:model")
 
 // Shared with other Pek apps, from the repository pek-platform
 apply(from = "pek-platform/modules.settings.gradle.kts")
