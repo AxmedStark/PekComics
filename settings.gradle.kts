@@ -43,5 +43,8 @@ rootProject.name = "PekComics"
 
 include(":app")
 
+// Core
+include(":core:archive")
+
 // Shared with other Pek apps, from the repository pek-platform
 apply(from = "pek-platform/modules.settings.gradle.kts")
