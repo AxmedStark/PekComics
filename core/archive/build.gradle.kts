@@ -12,4 +12,5 @@ dependencies {
     implementation(libs.javax.inject)
 
     testImplementation(projects.platform.testing)
+    testImplementation(libs.robolectric)
 }

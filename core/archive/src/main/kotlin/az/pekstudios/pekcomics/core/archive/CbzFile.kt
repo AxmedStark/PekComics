@@ -14,7 +14,7 @@ internal class CbzFile private constructor(
     private val channel: FileChannel,
     private val pages: List<ZipItem>,
     private val limits: ArchiveLimits,
-) : ComicFile {
+) : PagePack {
 
     override val pageCount: Int = pages.size
 
