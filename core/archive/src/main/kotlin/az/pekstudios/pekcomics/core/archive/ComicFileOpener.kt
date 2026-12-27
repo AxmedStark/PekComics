@@ -10,7 +10,7 @@ import az.pekstudios.platform.common.flatMap
 import az.pekstudios.platform.common.onFailure
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.Closeable
-import java.nio.channels.FileChannel
+import java.io.FileInputStream
 import javax.inject.Inject
 
 class ComicFileOpener internal constructor(private val context: Context, private val limits: ArchiveLimits) {
@@ -19,28 +19,33 @@ class ComicFileOpener internal constructor(private val context: Context, private
     constructor(@ApplicationContext context: Context) : this(context, ArchiveLimits())
 
     /** Takes over [file]: it is closed together with the comic, or right away when opening fails. */
-    fun open(file: ParcelFileDescriptor): PekResult<ComicFile> = opening(file) { channel ->
-        if (channel.startsWith(START_OF_PDF)) {
+    fun open(file: ParcelFileDescriptor): PekResult<ComicFile> = readingFile {
+        if (file.startsWith(START_OF_PDF)) {
             PdfFile.open(context, file, limits)
         } else {
-            PictureComicFile(packOf(file, channel), PictureDecoder(limits))
+            PictureComicFile(packOf(file), PictureDecoder(limits))
         }
+    }.onFailure { file.close() }
+
+    internal fun openPack(file: ParcelFileDescriptor): PekResult<PagePack> =
+        readingFile { packOf(file) }.onFailure { file.close() }
+
+    private fun packOf(file: ParcelFileDescriptor): PagePack = if (file.startsWith(START_OF_RAR)) {
+        CbrFile.open(context, file, limits)
+    } else {
+        CbzFile.open(ParcelFileDescriptor.AutoCloseInputStream(file).channel, limits)
     }
 
-    internal fun openPack(file: ParcelFileDescriptor): PekResult<PagePack> = opening(file) { packOf(file, it) }
-
-    private fun packOf(file: ParcelFileDescriptor, channel: FileChannel): PagePack =
-        if (channel.startsWith(START_OF_RAR)) CbrFile.open(context, file, limits) else CbzFile.open(channel, limits)
-
-    private inline fun <T> opening(file: ParcelFileDescriptor, open: (FileChannel) -> T): PekResult<T> {
-        // Closing the channel closes the file.
-        val channel = ParcelFileDescriptor.AutoCloseInputStream(file).channel
-        return readingFile { open(channel) }.onFailure { channel.close() }
+    /**
+     * The name does not tell what a file is: many that are called ".cbr" are zips.
+     *
+     * This stream does not own the file. One that does would close it as soon as Android cleans the stream up,
+     * while the comic is still open.
+     */
+    private fun ParcelFileDescriptor.startsWith(start: ByteArray): Boolean {
+        val channel = FileInputStream(fileDescriptor).channel
+        return channel.size() >= start.size && channel.readFully(0, start.size).array().contentEquals(start)
     }
-
-    /** The name does not tell what a file is: many that are called ".cbr" are zips. */
-    private fun FileChannel.startsWith(start: ByteArray): Boolean =
-        size() >= start.size && readFully(0, start.size).array().contentEquals(start)
 
     private companion object {
         /** Both kinds of RAR start with it, the older and the newer one. */

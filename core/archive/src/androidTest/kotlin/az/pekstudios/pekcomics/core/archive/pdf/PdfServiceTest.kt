@@ -69,6 +69,17 @@ class PdfServiceTest {
         }
     }
 
+    /** Android closes the files of streams that nobody uses any more. The file of an open comic is none of them. */
+    @Test
+    fun theComicStaysOpenWhenAndroidFreesMemory() {
+        open(pdfOf(TestPage(RED), TestPage(GREEN))).use { comic ->
+            Runtime.getRuntime().gc()
+            System.runFinalization()
+
+            assertThat(comic.colors()).containsExactly(Color.RED, Color.GREEN).inOrder()
+        }
+    }
+
     @Test
     fun aCrashOfTheProcessDoesNotEndTheComic() {
         open(pdfOf(TestPage(RED), TestPage(GREEN))).use { comic ->
