@@ -17,6 +17,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 /** With the real application and manifest, so it also covers Hilt and the theme. */
@@ -69,6 +70,19 @@ class MainActivityTest {
         compose.runOnUiThread { navController.leaveReader() }
 
         compose.onNodeWithText("My comics").assertIsDisplayed()
+    }
+
+    /** Samsung phones can stop drawing for good when an app is opened about four seconds after it was left. */
+    @Test
+    fun `a window that gets the focus asks for a new frame`() {
+        compose.runOnUiThread {
+            val window = shadowOf(compose.activity.window.decorView)
+            window.clearWasInvalidated()
+
+            compose.activity.onWindowFocusChanged(true)
+
+            assertThat(window.wasInvalidated()).isTrue()
+        }
     }
 
     private fun openReader() {
