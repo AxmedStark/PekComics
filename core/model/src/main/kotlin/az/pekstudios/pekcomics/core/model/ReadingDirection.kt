@@ -6,4 +6,7 @@ enum class ReadingDirection {
 
     /** Manga. */
     RIGHT_TO_LEFT,
+
+    /** Webtoons: all pages in one long strip. */
+    TOP_TO_BOTTOM,
 }

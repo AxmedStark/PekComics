@@ -5,12 +5,12 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -32,6 +32,8 @@ import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.ui.component.PekErrorView
 import az.pekstudios.platform.ui.component.PekLoadingView
 import az.pekstudios.platform.ui.theme.PekTheme
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filterNotNull
 
 @Composable
 fun ReaderScreen(comicId: ComicId, onBackClick: () -> Unit, viewModel: ReaderViewModel = hiltViewModel()) {
@@ -82,9 +84,38 @@ private fun BoxScope.ComicPages(
     onPageShown: (Int) -> Unit,
     onDirectionChosen: (ReadingDirection) -> Unit,
 ) {
-    val pagerState = rememberPagerState(initialPage = uiState.startPage) { comic.pageCount }
+    var page by rememberSaveable { mutableIntStateOf(uiState.startPage) }
     var areBarsShown by rememberSaveable { mutableStateOf(true) }
-    ReportPages(pagerState, onPageShown)
+    val onClick = { areBarsShown = !areBarsShown }
+
+    if (uiState.direction == ReadingDirection.TOP_TO_BOTTOM) {
+        PageStrip(comic, page, onPageChange = { page = it }, onPageShown, onClick)
+    } else {
+        val isManga = uiState.direction == ReadingDirection.RIGHT_TO_LEFT
+        PagePager(comic, page, isManga, onPageChange = { page = it }, onPageShown, onClick)
+    }
+
+    if (areBarsShown) {
+        TitleBar(comic.title, onBackClick) { DirectionMenu(uiState.direction, onDirectionChosen) }
+        PageNumber(page + 1, comic.pageCount, modifier = Modifier.align(Alignment.BottomCenter))
+    } else {
+        HideSystemBars()
+    }
+}
+
+/** One page after the other, to swipe. */
+@Composable
+private fun PagePager(
+    comic: Comic,
+    startPage: Int,
+    isManga: Boolean,
+    onPageChange: (Int) -> Unit,
+    onPageShown: (Int) -> Unit,
+    onClick: () -> Unit,
+) {
+    val pagerState = rememberPagerState(initialPage = startPage) { comic.pageCount }
+    ReportPage({ pagerState.currentPage }, onPageChange)
+    ReportPage({ pagerState.settledPage }, onPageShown)
 
     // The comic decides where its next page is, not the language of the phone.
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -93,30 +124,23 @@ private fun BoxScope.ComicPages(
             modifier = Modifier.fillMaxSize(),
             // The next page is loaded while the user still reads this one.
             beyondViewportPageCount = 1,
-            reverseLayout = uiState.direction == ReadingDirection.RIGHT_TO_LEFT,
+            reverseLayout = isManga,
         ) { index ->
             ComicPageView(
                 page = ComicPage(comic.id, index),
                 isShown = index == pagerState.settledPage,
-                onClick = { areBarsShown = !areBarsShown },
+                onClick = onClick,
             )
         }
     }
-
-    if (areBarsShown) {
-        TitleBar(comic.title, onBackClick) { DirectionMenu(uiState.direction, onDirectionChosen) }
-        PageNumber(pagerState.currentPage + 1, comic.pageCount, modifier = Modifier.align(Alignment.BottomCenter))
-    } else {
-        HideSystemBars()
-    }
 }
 
-/** Only the pages where the user stops, not the ones that fly by. */
+/** Passes every new [page] on. It is null while the user is on the way to another one. */
 @Composable
-private fun ReportPages(pagerState: PagerState, onPageShown: (Int) -> Unit) {
-    val currentOnPageShown by rememberUpdatedState(onPageShown)
-    LaunchedEffect(pagerState) {
-        snapshotFlow { pagerState.settledPage }.collect { currentOnPageShown(it) }
+internal fun ReportPage(page: () -> Int?, onPage: (Int) -> Unit) {
+    val currentOnPage by rememberUpdatedState(onPage)
+    LaunchedEffect(Unit) {
+        snapshotFlow(page).filterNotNull().distinctUntilChanged().collect { currentOnPage(it) }
     }
 }
 

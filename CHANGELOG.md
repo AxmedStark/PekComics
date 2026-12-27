@@ -5,6 +5,10 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.13] - 2026-12-27
+### Added
+- **Webtoons:** Choose "Top to bottom" at the top of the reader, and all pages follow each other in one long strip, as wide as the screen.
+
 ## [0.1.12] - 2026-12-27
 ### Added
 - **Manga:** A comic can be read from right to left. Choose it with the two arrows at the top of the reader, and the app remembers it for this comic.

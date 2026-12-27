@@ -1,8 +1,5 @@
 package az.pekstudios.pekcomics.feature.reader
 
-import android.content.Context
-import android.graphics.Bitmap
-import android.graphics.drawable.BitmapDrawable
 import android.view.WindowInsets
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.CompositionLocalProvider
@@ -26,36 +23,27 @@ import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
 import androidx.compose.ui.unit.LayoutDirection
-import androidx.test.core.app.ApplicationProvider
-import az.pekstudios.pekcomics.core.domain.ComicPageException
 import az.pekstudios.pekcomics.core.model.ComicPage
 import az.pekstudios.pekcomics.core.model.ReadingDirection
 import az.pekstudios.pekcomics.core.testing.repository.FakeComicRepository.Companion.COMIC
 import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.ui.theme.PekTheme
-import coil.Coil
-import coil.ImageLoader
-import coil.decode.DataSource
-import coil.intercept.Interceptor
-import coil.request.ErrorResult
-import coil.request.SuccessResult
 import coil.size.Dimension
-import coil.size.Size
 import com.google.common.truth.Truth.assertThat
-import org.junit.After
-import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import java.util.concurrent.CopyOnWriteArrayList
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35], qualifiers = "w360dp-h640dp-xhdpi")
 class ReaderContentTest {
 
-    @get:Rule
+    @get:Rule(order = 0)
+    val pages = FakePages()
+
+    @get:Rule(order = 1)
     val compose = createAndroidComposeRule<ComponentActivity>()
 
     private var uiState by mutableStateOf(ReaderUiState(comic = COMIC, startPage = 7))
@@ -64,37 +52,6 @@ class ReaderContentTest {
     private var retries = 0
     private var layoutDirection = LayoutDirection.Ltr
 
-    private val loadedPages = CopyOnWriteArrayList<ComicPage>()
-
-    @Volatile
-    private var loadedSize: Size? = null
-
-    @Volatile
-    private var brokenPage: Int? = null
-
-    @Before
-    fun `load empty pages`() {
-        val context = ApplicationProvider.getApplicationContext<Context>()
-        val bitmap = Bitmap.createBitmap(200, 300, Bitmap.Config.ARGB_8888)
-        val picture = BitmapDrawable(context.resources, bitmap)
-        val pages = Interceptor { chain ->
-            val page = chain.request.data as ComicPage
-            loadedPages += page
-            loadedSize = chain.size
-            if (page.index == brokenPage) {
-                ErrorResult(null, chain.request, ComicPageException(DataError.File.Damaged))
-            } else {
-                SuccessResult(picture, chain.request, DataSource.MEMORY)
-            }
-        }
-        Coil.setImageLoader(
-            ImageLoader.Builder(context).components { add(pages) }.build(),
-        )
-    }
-
-    @After
-    fun `forget the empty pages`() = Coil.reset()
-
     @Test
     fun `the comic goes on at the page where the user stopped`() {
         show()
@@ -102,7 +59,7 @@ class ReaderContentTest {
         compose.onNodeWithContentDescription("Page 8").assertIsDisplayed()
         compose.onNodeWithText("8 / 20").assertIsDisplayed()
         compose.onNodeWithText("Space Duck 01").assertIsDisplayed()
-        assertThat(loadedPages).contains(ComicPage(COMIC.id, 7))
+        assertThat(pages.loaded).contains(ComicPage(COMIC.id, 7))
     }
 
     @Test
@@ -189,7 +146,7 @@ class ReaderContentTest {
 
     @Test
     fun `one broken page does not stop the others`() {
-        brokenPage = 7
+        pages.brokenPage = 7
         show()
         compose.onNodeWithText("This file is damaged", substring = true).assertIsDisplayed()
 
@@ -201,14 +158,14 @@ class ReaderContentTest {
 
     @Test
     fun `a broken page can be tried again`() {
-        brokenPage = 7
+        pages.brokenPage = 7
         show()
 
-        brokenPage = null
+        pages.brokenPage = null
         compose.onNodeWithText("Retry").performClick()
 
         compose.onNodeWithText("Retry").assertDoesNotExist()
-        assertThat(loadedPages.count { it.index == 7 }).isEqualTo(2)
+        assertThat(pages.loaded.count { it.index == 7 }).isEqualTo(2)
     }
 
     @Test
@@ -239,7 +196,7 @@ class ReaderContentTest {
     fun `a page is sharp when it is zoomed in`() {
         show()
 
-        assertThat(loadedSize?.width).isEqualTo(Dimension(1440))
+        assertThat(pages.loadedSize?.width).isEqualTo(Dimension(1440))
     }
 
     @Test
