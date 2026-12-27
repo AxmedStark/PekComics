@@ -37,6 +37,15 @@ class MainActivity : ComponentActivity() {
         intent.fileToOpen()?.let { pendingFile.value = it }
     }
 
+    /**
+     * Samsung stops the frames of an app four seconds after it was left. If the app is opened at just that moment,
+     * Compose waits forever for a frame that nobody asks for again, and the screen stays empty. So ask for one here.
+     */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus) window.decorView.invalidate()
+    }
+
     /** From the list of recent apps the old intent comes again, but its permission to read the file has ended. */
     private fun Intent.fileToOpen(): String? {
         val isFromHistory = flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
