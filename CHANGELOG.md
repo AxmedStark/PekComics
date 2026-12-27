@@ -5,6 +5,10 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.6] - 2026-12-27
+### Added
+- **Reader:** Swipe through the pages of a comic, with the page number at the bottom. It goes on at the page where you stopped. A tap hides everything but the page. A broken page can be tried again and doesn't stop the others. No screen leads to it yet, the list of your comics comes later.
+
 ## [0.1.5] - 2026-12-27
 ### Added
 - **Your Files:** The app can open a comic where it is on the phone, without copying it, and show its pages. Only two pages are read at the same time, to save memory. No screen uses it yet.

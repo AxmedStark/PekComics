@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="page">Page %1$d</string>
+    <string name="page_of">%1$d / %2$d</string>
+    <string name="show_or_hide_bars">show or hide the title and page number</string>
+</resources>

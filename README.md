@@ -2,8 +2,8 @@
 
 Android app for reading comics and seeing when new ones come out.
 
-It is at its very start: the app opens and shows its name. The build, the design
-and the checks are ready, the first real screen comes next.
+It is at its very start: the app opens and shows its name. The reader is there, but
+no screen leads to it yet. The list of your own comics comes next.
 
 | | |
 |---|---|
