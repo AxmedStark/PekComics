@@ -66,6 +66,7 @@ fun LibraryScreen(
         onRetry = viewModel::retry,
         onComicClick = onComicClick,
         onRemoveCopy = viewModel::removeCopy,
+        onRemoveFolder = viewModel::removeFolder,
     )
 }
 
@@ -79,8 +80,10 @@ internal fun LibraryContent(
     onRetry: () -> Unit,
     onComicClick: (ComicId) -> Unit,
     onRemoveCopy: (ComicId) -> Unit,
+    onRemoveFolder: () -> Unit,
 ) {
     var keyToRemove by rememberSaveable { mutableStateOf<String?>(null) }
+    var isRemovingFolder by rememberSaveable { mutableStateOf(false) }
     val grid = @Composable { modifier: Modifier ->
         ComicGrid(
             uiState = uiState,
@@ -89,6 +92,7 @@ internal fun LibraryContent(
             onRetry = onRetry,
             onComicClick = onComicClick,
             onRemove = { keyToRemove = it.key },
+            onRemoveFolder = { isRemovingFolder = true },
             modifier = modifier,
         )
     }
@@ -122,6 +126,7 @@ internal fun LibraryContent(
     uiState.copies.find { it.id.key == keyToRemove }?.let { copy ->
         RemoveCopyDialog(copy, onRemove = { onRemoveCopy(copy.id) }, onClose = { keyToRemove = null })
     }
+    if (isRemovingFolder) RemoveFolderDialog(onRemoveFolder, onClose = { isRemovingFolder = false })
 }
 
 /** Without a function there is no button for it: then it is below, with a text. */
@@ -168,13 +173,13 @@ internal fun LibraryPreview() = PekTheme {
         LibraryItem(ComicId("3"), "Space Duck 03 and the very long way home"),
         LibraryItem(ComicId("4"), "Space Duck 04"),
     )
-    LibraryContent(LibraryUiState(comics, isLoading = false), {}, {}, {}, {}, {}, {})
+    LibraryContent(LibraryUiState(comics, isLoading = false), {}, {}, {}, {}, {}, {}, {})
 }
 
 @Preview
 @Composable
 internal fun NoFolderPreview() = PekTheme {
-    LibraryContent(LibraryUiState(isLoading = false), {}, {}, {}, {}, {}, {})
+    LibraryContent(LibraryUiState(isLoading = false), {}, {}, {}, {}, {}, {}, {})
 }
 
 @Preview
@@ -185,11 +190,17 @@ internal fun CopiesPreview() = PekTheme {
         LibraryItem(ComicId("6"), "Moon Frog 02"),
     )
     val comics = listOf(LibraryItem(ComicId("1"), "Space Duck 01", ReadingProgress(page = 23, pageCount = 24)))
-    LibraryContent(LibraryUiState(comics, copies, isLoading = false), {}, {}, {}, {}, {}, {})
+    LibraryContent(LibraryUiState(comics, copies, isLoading = false), {}, {}, {}, {}, {}, {}, {})
 }
 
 @Preview
 @Composable
 internal fun RemoveCopyPreview() = PekTheme {
     RemoveCopyDialog(LibraryItem(ComicId("5"), "Moon Frog 01"), onRemove = {}, onClose = {})
+}
+
+@Preview
+@Composable
+internal fun RemoveFolderPreview() = PekTheme {
+    RemoveFolderDialog(onRemove = {}, onClose = {})
 }

@@ -12,5 +12,7 @@ internal class LibraryRepositoryImpl @Inject constructor(private val folder: Com
     override suspend fun chooseFolder(address: String): PekResult<Unit> =
         withContext(Dispatchers.IO) { folder.choose(address) }
 
+    override suspend fun removeFolder() = withContext(Dispatchers.IO) { folder.remove() }
+
     override suspend fun comics(): PekResult<List<LibraryComic>?> = withContext(Dispatchers.IO) { folder.comics() }
 }

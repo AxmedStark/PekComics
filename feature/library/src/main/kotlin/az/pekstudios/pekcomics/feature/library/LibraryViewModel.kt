@@ -80,6 +80,8 @@ class LibraryViewModel @Inject constructor(
 
     fun chooseFolder(address: String) = load { libraryRepository.chooseFolder(address) }
 
+    fun removeFolder() = load { PekResult.Success(libraryRepository.removeFolder()) }
+
     /** Looks for new files. The comics on the screen stay meanwhile. */
     fun refresh() {
         folder.update { it.copy(isRefreshing = true) }

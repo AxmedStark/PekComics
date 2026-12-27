@@ -47,11 +47,17 @@ class LibraryPicturesTest {
     fun `no folder yet`() = captureRoboImage("src/test/pictures/library_no_folder.png") { NoFolderPreview() }
 
     @Test
-    fun `comics from other apps`() = captureRoboImage("src/test/pictures/library_copies.png") { CopiesPreview() }
+    fun `single comics`() = captureRoboImage("src/test/pictures/library_copies.png") { CopiesPreview() }
 
     @Test
     fun `removing a copy`() =
         captureRoboImage("src/test/pictures/library_remove.png", roborazziOptions = oneStep) { RemoveCopyPreview() }
+
+    @Test
+    fun `removing the folder`() =
+        captureRoboImage("src/test/pictures/library_remove_folder.png", roborazziOptions = oneStep) {
+            RemoveFolderPreview()
+        }
 
     /**
      * Linux and macOS draw the round corners of a dialog one step of 255 apart,

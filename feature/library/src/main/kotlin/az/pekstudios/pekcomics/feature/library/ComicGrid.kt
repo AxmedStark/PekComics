@@ -3,6 +3,7 @@ package az.pekstudios.pekcomics.feature.library
 import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -10,9 +11,14 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyGridScope
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -38,6 +44,7 @@ internal fun ComicGrid(
     onRetry: () -> Unit,
     onComicClick: (ComicId) -> Unit,
     onRemove: (ComicId) -> Unit,
+    onRemoveFolder: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     LazyVerticalGrid(
@@ -48,12 +55,12 @@ internal fun ComicGrid(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         if (uiState.copies.isNotEmpty()) {
-            heading(R.string.single_comics)
+            wideItem { Heading(R.string.single_comics) }
             items(uiState.copies, key = { it.id.key }) { copy ->
                 ComicCard(copy, onClick = { onComicClick(copy.id) }, onRemove = { onRemove(copy.id) })
             }
-            if (uiState.hasFolder) heading(R.string.from_your_folder)
         }
+        if (uiState.hasFolder) wideItem { FolderHeading(onRemoveFolder) }
 
         when {
             uiState.error != null -> wideItem { PekErrorView(uiState.error, onRetry = onRetry) }
@@ -70,13 +77,29 @@ private fun LazyGridScope.folder(comics: List<LibraryItem>, onComicClick: (Comic
     items(comics, key = { it.id.key }) { comic -> ComicCard(comic, onClick = { onComicClick(comic.id) }) }
 }
 
-private fun LazyGridScope.heading(@StringRes text: Int) = wideItem {
+@Composable
+private fun Heading(@StringRes text: Int, modifier: Modifier = Modifier) {
     Text(
         text = stringResource(text),
-        modifier = Modifier.fillMaxWidth().semantics { heading() },
+        modifier = modifier.fillMaxWidth().semantics { heading() },
         color = MaterialTheme.colorScheme.onBackground,
         style = MaterialTheme.typography.titleMedium,
     )
+}
+
+/** The comics below can't be removed one by one, because they are the user's own files. */
+@Composable
+private fun FolderHeading(onRemove: () -> Unit) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Heading(R.string.from_your_folder, modifier = Modifier.weight(1f))
+        IconButton(onClick = onRemove) {
+            Icon(
+                imageVector = Icons.Default.Close,
+                contentDescription = stringResource(R.string.remove_folder),
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
 }
 
 private fun LazyGridScope.wideItem(content: @Composable () -> Unit) = item(span = { GridItemSpan(maxLineSpan) }) {

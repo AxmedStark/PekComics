@@ -17,6 +17,11 @@ class FakeLibraryRepository : LibraryRepository {
         return chooseResult
     }
 
+    override suspend fun removeFolder() {
+        folder = null
+        failure = null
+    }
+
     override suspend fun comics(): PekResult<List<LibraryComic>?> =
         failure ?: PekResult.Success(comics.takeIf { folder != null })
 }
