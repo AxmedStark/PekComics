@@ -35,7 +35,7 @@ class ComicCoverFetcherTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val fileApp = TestFileApp.start()
-    private val files = CountingFiles(PhoneComicFiles(context, ComicFileOpener()))
+    private val files = CountingFiles(PhoneComicFiles(context, ComicFileOpener(context)))
     private val loader by lazy {
         ImageModule.provideImageLoader(
             context,

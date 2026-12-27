@@ -3,7 +3,7 @@ package az.pekstudios.pekcomics.core.data.comic
 private val ENDING = Regex("(?<=.)\\.(cbz|cbr|zip|rar|pdf)$", RegexOption.IGNORE_CASE)
 
 /** The kinds of files that the app can open by now. */
-private val READABLE_ENDINGS = listOf(".cbz")
+private val READABLE_ENDINGS = listOf(".cbz", ".cbr")
 
 internal fun titleOf(fileName: String): String = fileName.replace(ENDING, "")
 
