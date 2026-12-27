@@ -6,4 +6,5 @@
     <string name="reading_direction">Reading direction</string>
     <string name="left_to_right">Left to right</string>
     <string name="right_to_left">Right to left (manga)</string>
+    <string name="top_to_bottom">Top to bottom (webtoon)</string>
 </resources>

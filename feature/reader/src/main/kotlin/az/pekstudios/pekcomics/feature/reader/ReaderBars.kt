@@ -105,4 +105,5 @@ private val ReadingDirection.label: Int
     get() = when (this) {
         ReadingDirection.LEFT_TO_RIGHT -> R.string.left_to_right
         ReadingDirection.RIGHT_TO_LEFT -> R.string.right_to_left
+        ReadingDirection.TOP_TO_BOTTOM -> R.string.top_to_bottom
     }
