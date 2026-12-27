@@ -9,6 +9,7 @@ import androidx.test.core.app.ApplicationProvider
 import az.pekstudios.pekcomics.core.archive.ArchiveLimits
 import az.pekstudios.pekcomics.core.archive.ComicFileOpener
 import az.pekstudios.pekcomics.core.archive.PagePack
+import az.pekstudios.pekcomics.core.archive.TestService
 import az.pekstudios.pekcomics.core.archive.forReading
 import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.common.PekResult
@@ -22,7 +23,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
-import java.io.DataOutputStream
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
@@ -214,22 +214,4 @@ class CbrFileTest {
         /** "Rar!" and three more bytes. The real library is not here, so nothing has to follow. */
         val START_OF_RAR = byteArrayOf(0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x01, 0x00)
     }
-}
-
-/** Stands for a process that a harmful file has crashed or taken over. */
-private class TestService(
-    /** By default there is one page. */
-    private val find: DataOutputStream.() -> Unit = {
-        writeInt(1)
-        writeInt(0)
-    },
-    private val read: DataOutputStream.() -> Unit = { },
-) : IRarService.Stub() {
-
-    override fun findPages(rar: ParcelFileDescriptor, answer: ParcelFileDescriptor) = answer.write(find)
-
-    override fun readPage(rar: ParcelFileDescriptor, position: Int, answer: ParcelFileDescriptor) = answer.write(read)
-
-    private fun ParcelFileDescriptor.write(block: DataOutputStream.() -> Unit) =
-        DataOutputStream(ParcelFileDescriptor.AutoCloseOutputStream(this)).use(block)
 }

@@ -3,56 +3,29 @@ package az.pekstudios.pekcomics.core.archive.rar
 import android.content.Context
 import android.os.ParcelFileDescriptor
 import az.pekstudios.pekcomics.core.archive.ArchiveLimits
-import az.pekstudios.pekcomics.core.archive.FileProblem
 import az.pekstudios.pekcomics.core.archive.PagePack
+import az.pekstudios.pekcomics.core.archive.process.PagesInProcess
+import az.pekstudios.pekcomics.core.archive.process.readCount
 import az.pekstudios.pekcomics.core.archive.readingFile
-import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.common.PekResult
-import java.io.DataInputStream
-import java.io.IOException
+import java.io.Closeable
 
 /** A comic as a RAR of pictures. Another process unpacks it, see [RarService]. */
-internal class CbrFile private constructor(
-    private val file: ParcelFileDescriptor,
-    private val process: RarProcess,
-    private val positions: IntArray,
-    private val limits: ArchiveLimits,
-) : PagePack {
+internal class CbrFile private constructor(private val pages: PagesInProcess, private val limits: ArchiveLimits) :
+    PagePack,
+    Closeable by pages {
 
-    override val pageCount: Int = positions.size
+    override val pageCount: Int = pages.count
 
     override fun readPage(index: Int): PekResult<ByteArray> = readingFile {
-        process.ask({ answer -> file.dup().use { readPage(it, positions[index], answer) } }) {
-            ByteArray(readCount(limits.pageBytes)).also(::readFully)
-        }
-    }
-
-    override fun close() {
-        process.close()
-        file.close()
+        pages.read(index, WHOLE_PAGE) { ByteArray(readCount(limits.pageBytes)).also(::readFully) }
     }
 
     companion object {
-        fun open(context: Context, file: ParcelFileDescriptor, limits: ArchiveLimits): CbrFile {
-            val process = RarProcess(context)
-            try {
-                val positions = process.ask({ answer -> file.dup().use { findPages(it, answer) } }) {
-                    IntArray(readCount(limits.pages)) { readInt() }
-                }
-                if (positions.isEmpty()) throw FileProblem(DataError.File.Damaged)
-                return CbrFile(file, process, positions, limits)
-            } catch (e: IOException) {
-                process.close()
-                throw e
-            }
-        }
-    }
-}
+        /** The page comes as it is in the file, so nobody looks at the width. */
+        private const val WHOLE_PAGE = 0
 
-/** A harmful file could have taken over the process that writes this, so it is checked here once more. */
-private fun DataInputStream.readCount(max: Number): Int {
-    val count = readInt()
-    if (count < 0) throw FileProblem(errorOf(count))
-    if (count > max.toLong()) throw FileProblem(DataError.File.TooLarge)
-    return count
+        fun open(context: Context, file: ParcelFileDescriptor, limits: ArchiveLimits): CbrFile =
+            CbrFile(PagesInProcess.find(context, RarService::class.java, file, limits), limits)
+    }
 }

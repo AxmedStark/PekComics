@@ -36,12 +36,15 @@ class LibraryRepositoryImplTest {
         fileApp.addFile("comics", "Space Duck 10.cbz")
         fileApp.addFile("comics", "Space Duck 9.CBZ")
         fileApp.addFile("comics", "Space Duck 11.cbr")
+        fileApp.addFile("comics", "Space Duck 12.pdf")
         fileApp.addFile("comics", "holiday.jpg")
         fileApp.addFile("comics", name = null, id = "nameless")
 
         library.chooseFolder(addressOf("comics"))
 
-        assertThat(titles()).containsExactly("Space Duck 9", "Space Duck 10", "Space Duck 11").inOrder()
+        assertThat(titles())
+            .containsExactly("Space Duck 9", "Space Duck 10", "Space Duck 11", "Space Duck 12")
+            .inOrder()
     }
 
     @Test

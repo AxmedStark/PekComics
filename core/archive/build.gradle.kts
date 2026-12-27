@@ -6,7 +6,7 @@ plugins {
 android {
     namespace = "az.pekstudios.pekcomics.core.archive"
 
-    // How the app talks to the process that reads RAR files.
+    // How the app talks to the processes that read comics.
     buildFeatures.aidl = true
 }
 
