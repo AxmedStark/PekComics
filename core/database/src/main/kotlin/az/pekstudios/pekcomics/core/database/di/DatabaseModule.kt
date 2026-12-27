@@ -3,6 +3,7 @@ package az.pekstudios.pekcomics.core.database.di
 import android.content.Context
 import androidx.room.Room
 import az.pekstudios.pekcomics.core.database.PekComicsDatabase
+import az.pekstudios.pekcomics.core.database.ReadingDirectionDao
 import az.pekstudios.pekcomics.core.database.ReadingProgressDao
 import dagger.Module
 import dagger.Provides
@@ -22,4 +23,7 @@ object DatabaseModule {
 
     @Provides
     fun provideReadingProgressDao(database: PekComicsDatabase): ReadingProgressDao = database.readingProgressDao()
+
+    @Provides
+    fun provideReadingDirectionDao(database: PekComicsDatabase): ReadingDirectionDao = database.readingDirectionDao()
 }

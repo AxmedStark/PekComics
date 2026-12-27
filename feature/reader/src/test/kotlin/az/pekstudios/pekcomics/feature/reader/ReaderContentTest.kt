@@ -5,12 +5,16 @@ import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import android.view.WindowInsets
 import androidx.activity.ComponentActivity
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotDisplayed
+import androidx.compose.ui.test.assertIsNotSelected
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.doubleClick
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -21,9 +25,11 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeRight
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.test.core.app.ApplicationProvider
 import az.pekstudios.pekcomics.core.domain.ComicPageException
 import az.pekstudios.pekcomics.core.model.ComicPage
+import az.pekstudios.pekcomics.core.model.ReadingDirection
 import az.pekstudios.pekcomics.core.testing.repository.FakeComicRepository.Companion.COMIC
 import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.ui.theme.PekTheme
@@ -56,6 +62,7 @@ class ReaderContentTest {
     private val shownPages = mutableListOf<Int>()
     private var backClicks = 0
     private var retries = 0
+    private var layoutDirection = LayoutDirection.Ltr
 
     private val loadedPages = CopyOnWriteArrayList<ComicPage>()
 
@@ -109,6 +116,43 @@ class ReaderContentTest {
         compose.onNodeWithText("8 / 20").assertIsDisplayed()
 
         assertThat(shownPages).containsExactly(7, 8, 7).inOrder()
+    }
+
+    @Test
+    fun `the next page of a manga is on the left`() {
+        uiState = uiState.copy(direction = ReadingDirection.RIGHT_TO_LEFT)
+        show()
+
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNodeWithText("9 / 20").assertIsDisplayed()
+
+        compose.onRoot().performTouchInput { swipeLeft() }
+        compose.onNodeWithText("8 / 20").assertIsDisplayed()
+    }
+
+    @Test
+    fun `an Arabic phone does not turn a comic around`() {
+        layoutDirection = LayoutDirection.Rtl
+        show()
+
+        compose.onRoot().performTouchInput { swipeLeft() }
+
+        compose.onNodeWithText("9 / 20").assertIsDisplayed()
+    }
+
+    @Test
+    fun `choosing the direction of a manga stays on the page`() {
+        show()
+        compose.onRoot().performTouchInput { swipeLeft() }
+
+        compose.onNodeWithContentDescription("Reading direction").performClick()
+        compose.onNodeWithText("Left to right").assertIsSelected()
+        compose.onNodeWithText("Right to left (manga)").assertIsNotSelected().performClick()
+
+        compose.onNodeWithText("Right to left (manga)").assertDoesNotExist()
+        compose.onNodeWithText("9 / 20").assertIsDisplayed()
+        compose.onRoot().performTouchInput { swipeRight() }
+        compose.onNodeWithText("10 / 20").assertIsDisplayed()
     }
 
     @Test
@@ -250,12 +294,15 @@ class ReaderContentTest {
     private fun show() {
         compose.setContent {
             PekTheme {
-                ReaderContent(
-                    uiState = uiState,
-                    onBackClick = { backClicks++ },
-                    onRetry = { retries++ },
-                    onPageShown = { shownPages += it },
-                )
+                CompositionLocalProvider(LocalLayoutDirection provides layoutDirection) {
+                    ReaderContent(
+                        uiState = uiState,
+                        onBackClick = { backClicks++ },
+                        onRetry = { retries++ },
+                        onPageShown = { shownPages += it },
+                        onDirectionChosen = { uiState = uiState.copy(direction = it) },
+                    )
+                }
             }
         }
         compose.waitForIdle()

@@ -1,8 +1,10 @@
 package az.pekstudios.pekcomics.feature.reader
 
 import androidx.lifecycle.ViewModelStore
+import az.pekstudios.pekcomics.core.model.ReadingDirection
 import az.pekstudios.pekcomics.core.testing.repository.FakeComicRepository
 import az.pekstudios.pekcomics.core.testing.repository.FakeComicRepository.Companion.COMIC
+import az.pekstudios.pekcomics.core.testing.repository.FakeReadingDirectionRepository
 import az.pekstudios.pekcomics.core.testing.repository.FakeReadingProgressRepository
 import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.common.PekResult
@@ -20,8 +22,9 @@ class ReaderViewModelTest {
 
     private val comics = FakeComicRepository()
     private val progress = FakeReadingProgressRepository()
+    private val directions = FakeReadingDirectionRepository()
     private val viewModel by lazy {
-        ReaderViewModel(comics, progress, CoroutineScope(mainDispatcherRule.dispatcher))
+        ReaderViewModel(comics, progress, directions, CoroutineScope(mainDispatcherRule.dispatcher))
     }
 
     @Test
@@ -51,6 +54,25 @@ class ReaderViewModelTest {
 
         assertThat(progress.lastPages).containsExactly(COMIC.id, 5)
         assertThat(progress.savedPageCount).isEqualTo(20)
+    }
+
+    @Test
+    fun `a manga opens in its own direction`() {
+        directions.directions[COMIC.id] = ReadingDirection.RIGHT_TO_LEFT
+
+        viewModel.open(COMIC.id)
+
+        assertThat(viewModel.uiState.value.direction).isEqualTo(ReadingDirection.RIGHT_TO_LEFT)
+    }
+
+    @Test
+    fun `a new direction counts at once and the next time`() {
+        viewModel.open(COMIC.id)
+
+        viewModel.onDirectionChosen(ReadingDirection.RIGHT_TO_LEFT)
+
+        assertThat(viewModel.uiState.value.direction).isEqualTo(ReadingDirection.RIGHT_TO_LEFT)
+        assertThat(directions.directions).containsExactly(COMIC.id, ReadingDirection.RIGHT_TO_LEFT)
     }
 
     @Test
