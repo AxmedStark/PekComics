@@ -56,4 +56,5 @@ all tests, and builds the debug and the release app.
 
 ## License
 
-[Apache License 2.0](LICENSE)
+All rights reserved. The code is public so that you can read it, but it is not open
+source: please don't copy, change, publish or reuse it. See [LICENSE](LICENSE).
