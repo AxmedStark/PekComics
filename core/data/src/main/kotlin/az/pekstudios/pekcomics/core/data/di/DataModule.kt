@@ -1,6 +1,10 @@
 package az.pekstudios.pekcomics.core.data.di
 
+import az.pekstudios.pekcomics.core.data.comic.ComicFiles
+import az.pekstudios.pekcomics.core.data.comic.PhoneComicFiles
+import az.pekstudios.pekcomics.core.data.repository.ComicRepositoryImpl
 import az.pekstudios.pekcomics.core.data.repository.ReadingProgressRepositoryImpl
+import az.pekstudios.pekcomics.core.domain.repository.ComicRepository
 import az.pekstudios.pekcomics.core.domain.repository.ReadingProgressRepository
 import dagger.Binds
 import dagger.Module
@@ -11,6 +15,13 @@ import javax.inject.Singleton
 @Module
 @InstallIn(SingletonComponent::class)
 internal interface DataModule {
+
+    @Binds
+    fun bindComicFiles(impl: PhoneComicFiles): ComicFiles
+
+    @Binds
+    @Singleton
+    fun bindComicRepository(impl: ComicRepositoryImpl): ComicRepository
 
     @Binds
     @Singleton
