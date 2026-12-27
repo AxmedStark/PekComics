@@ -1,4 +1,4 @@
-package az.pekstudios.pekcomics.core.archive.rar
+package az.pekstudios.pekcomics.core.archive.process
 
 import az.pekstudios.platform.common.DataError
 

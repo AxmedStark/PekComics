@@ -4,9 +4,11 @@ import android.app.Application
 import android.os.ParcelFileDescriptor
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
-import androidx.test.platform.app.InstrumentationRegistry
 import az.pekstudios.pekcomics.core.archive.ComicFileOpener
 import az.pekstudios.pekcomics.core.archive.PagePack
+import az.pekstudios.pekcomics.core.archive.crash
+import az.pekstudios.pekcomics.core.archive.processId
+import az.pekstudios.pekcomics.core.archive.userOf
 import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.common.PekResult
 import az.pekstudios.platform.common.getOrNull
@@ -127,12 +129,11 @@ class RarServiceTest {
         open(newRarOf(RarPage("1.jpg"), RarPage("2.jpg"))).use { comic ->
             assertThat(comic.pages()).containsExactly("1.jpg", "2.jpg").inOrder()
 
-            val process = processId()
-            shell("am crash $process")
-            while (process in shell("ps -A -o PID")) Thread.sleep(50)
+            val process = processId(":rar")
+            crash(process)
 
             assertThat(comic.pages()).containsExactly("1.jpg", "2.jpg").inOrder()
-            assertThat(processId()).isNotEqualTo(process)
+            assertThat(processId(":rar")).isNotEqualTo(process)
         }
     }
 
@@ -140,18 +141,9 @@ class RarServiceTest {
     @Test
     fun theProcessHasNoRights() {
         open(newRarOf(RarPage("1.jpg"))).use {
-            assertThat(shell("ps -o USER -p ${processId()}").lines()[1].trim()).matches("u\\d+_i\\d+")
+            assertThat(userOf(processId(":rar"))).matches("u\\d+_i\\d+")
         }
     }
-
-    private fun processId(): String = shell("ps -A -o PID,NAME").lines()
-        .single { "${app.packageName}:rar" in it }
-        .trim().substringBefore(' ')
-
-    private fun shell(command: String): String =
-        InstrumentationRegistry.getInstrumentation().uiAutomation.executeShellCommand(command)
-            .let { ParcelFileDescriptor.AutoCloseInputStream(it) }
-            .use { it.readBytes().decodeToString() }
 
     private fun PagePack.pages(): List<Any?> = List(pageCount) {
         when (val page = readPage(it)) {

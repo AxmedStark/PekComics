@@ -1,9 +1,12 @@
-package az.pekstudios.pekcomics.core.archive.rar
+package az.pekstudios.pekcomics.core.archive.process
 
 import android.os.Looper
 import android.os.ParcelFileDescriptor
 import az.pekstudios.pekcomics.core.archive.ArchiveLimits
 import az.pekstudios.pekcomics.core.archive.forReading
+import az.pekstudios.pekcomics.core.archive.rar.FakeRarArchive
+import az.pekstudios.pekcomics.core.archive.rar.FakeRarFile
+import az.pekstudios.pekcomics.core.archive.rar.RarBinder
 import az.pekstudios.platform.common.DataError
 import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
@@ -18,7 +21,7 @@ import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [35])
-class RarBinderTest {
+class PageBinderTest {
 
     @get:Rule
     val folder = TemporaryFolder()
