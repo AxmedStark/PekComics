@@ -3,7 +3,6 @@ package az.pekstudios.pekcomics.core.data.comic
 import android.content.Context
 import android.graphics.drawable.BitmapDrawable
 import androidx.test.core.app.ApplicationProvider
-import az.pekstudios.pekcomics.core.archive.ComicFileOpener
 import az.pekstudios.pekcomics.core.data.di.ImageModule
 import az.pekstudios.pekcomics.core.domain.ComicPageException
 import az.pekstudios.pekcomics.core.model.ComicPage
@@ -37,7 +36,7 @@ class ComicPageFetcherTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val fileApp = TestFileApp.start()
-    private val files = PhoneComicFiles(context, ComicFileOpener(context))
+    private val files = phoneComicFiles(context)
     private val openComics = OpenComics(files)
 
     /** Lazy, because Coil remembers the main thread it finds, and the rule replaces that one first. */
