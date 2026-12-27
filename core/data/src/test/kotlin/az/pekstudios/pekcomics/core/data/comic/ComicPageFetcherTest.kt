@@ -37,10 +37,13 @@ class ComicPageFetcherTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val fileApp = TestFileApp.start()
-    private val openComics = OpenComics(PhoneComicFiles(context, ComicFileOpener()))
+    private val files = PhoneComicFiles(context, ComicFileOpener())
+    private val openComics = OpenComics(files)
 
     /** Lazy, because Coil remembers the main thread it finds, and the rule replaces that one first. */
-    private val loader by lazy { ImageModule.provideImageLoader(context, ComicPageFetcher.Factory(openComics)) }
+    private val loader by lazy {
+        ImageModule.provideImageLoader(context, ComicPageFetcher.Factory(openComics), ComicCoverFetcher.Factory(files))
+    }
 
     @After
     fun closeComic() = runBlocking { openComics.close(fileApp.idOf("1")) }

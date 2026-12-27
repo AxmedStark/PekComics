@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="my_comics">My comics</string>
+    <string name="choose_folder">Choose a folder</string>
+    <string name="no_folder">Choose the folder where you keep your comics. PekComics can read only that folder and never uploads anything.\n\nAndroid does not allow the Download folder itself. Make a folder inside it and move your comics there.</string>
+    <string name="no_comics">There are no comics in this folder. PekComics can open CBZ files.</string>
+    <string name="page_of">%1$d / %2$d</string>
+    <string name="finished">Finished</string>
+</resources>
