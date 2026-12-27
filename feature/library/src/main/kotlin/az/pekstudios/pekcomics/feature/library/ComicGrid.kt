@@ -33,6 +33,7 @@ private val COVER_WIDTH = 100.dp
 @Composable
 internal fun ComicGrid(
     uiState: LibraryUiState,
+    onOpenFile: () -> Unit,
     onChooseFolder: () -> Unit,
     onRetry: () -> Unit,
     onComicClick: (ComicId) -> Unit,
@@ -47,7 +48,7 @@ internal fun ComicGrid(
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         if (uiState.copies.isNotEmpty()) {
-            heading(R.string.from_other_apps)
+            heading(R.string.single_comics)
             items(uiState.copies, key = { it.id.key }) { copy ->
                 ComicCard(copy, onClick = { onComicClick(copy.id) }, onRemove = { onRemove(copy.id) })
             }
@@ -58,7 +59,7 @@ internal fun ComicGrid(
             uiState.error != null -> wideItem { PekErrorView(uiState.error, onRetry = onRetry) }
             uiState.comics != null -> folder(uiState.comics, onComicClick)
             uiState.isLoading -> wideItem { PekLoadingView() }
-            else -> wideItem { NoFolder(onChooseFolder) }
+            else -> wideItem { NoFolder(onOpenFile, onChooseFolder) }
         }
     }
 }

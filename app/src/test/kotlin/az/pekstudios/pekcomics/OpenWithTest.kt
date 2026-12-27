@@ -1,5 +1,6 @@
 package az.pekstudios.pekcomics
 
+import android.app.Activity
 import android.app.Application
 import android.content.Intent
 import android.graphics.Bitmap
@@ -11,6 +12,7 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
+import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,7 +43,7 @@ class OpenWithTest {
             compose.onNodeWithContentDescription("Back").performClick()
 
             waitFor("My comics")
-            waitFor("From other apps")
+            waitFor("Single comics")
         }
     }
 
@@ -92,6 +94,42 @@ class OpenWithTest {
             waitFor("My comics")
             compose.onNodeWithText("Retry").assertDoesNotExist()
         }
+    }
+
+    @Test
+    fun `a comic chosen in the app opens in the reader and stays in the list`() {
+        giveOutComic()
+
+        launch(Intent()).use { scenario ->
+            waitFor("Open a comic")
+            compose.onNodeWithText("Open a comic").performClick()
+            scenario.answerFilePicker(Activity.RESULT_OK, Intent().setData(Uri.parse(DUCK)))
+
+            waitFor("1 / 2")
+            compose.onNodeWithContentDescription("Back").performClick()
+
+            waitFor("Single comics")
+        }
+    }
+
+    @Test
+    fun `leaving the file app without a choice leads back to the comics`() {
+        launch(Intent()).use { scenario ->
+            waitFor("Open a comic")
+            compose.onNodeWithText("Open a comic").performClick()
+            scenario.answerFilePicker(Activity.RESULT_CANCELED, null)
+
+            waitFor("My comics")
+            compose.onNodeWithText("Retry").assertDoesNotExist()
+        }
+    }
+
+    private fun ActivityScenario<MainActivity>.answerFilePicker(result: Int, data: Intent?) = onActivity { activity ->
+        val question = shadowOf(activity).nextStartedActivityForResult.intent
+        assertThat(question.action).isEqualTo(Intent.ACTION_OPEN_DOCUMENT)
+        // Some file apps don't know the types of comics and would show them in gray.
+        assertThat(question.type).isEqualTo("*/*")
+        shadowOf(activity).receiveResult(question, result, data)
     }
 
     private fun launch(intent: Intent): ActivityScenario<MainActivity> =

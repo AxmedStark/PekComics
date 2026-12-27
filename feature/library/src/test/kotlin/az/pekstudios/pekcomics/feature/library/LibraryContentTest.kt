@@ -30,13 +30,33 @@ class LibraryContentTest {
     private val events = mutableListOf<String>()
 
     @Test
-    fun `without a folder it asks for one`() {
+    fun `without comics it offers to open one or to choose a folder`() {
         show(LibraryUiState(isLoading = false))
 
-        compose.onNodeWithText("Choose the folder", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("choose the folder", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Open a comic").performClick()
         compose.onNodeWithText("Choose a folder").performClick()
 
-        assertThat(events).containsExactly("choose")
+        assertThat(events).containsExactly("open", "choose").inOrder()
+    }
+
+    @Test
+    fun `one comic can be opened next to a folder`() {
+        show(DUCK)
+
+        compose.onNodeWithContentDescription("Open a comic").performClick()
+
+        assertThat(events).containsExactly("open")
+    }
+
+    /** The other buttons are below all the copies. */
+    @Test
+    fun `with copies but without a folder the next comic is opened from the top`() {
+        show(LibraryUiState(copies = listOf(FROG), isLoading = false))
+
+        compose.onNodeWithContentDescription("Open a comic").performClick()
+
+        assertThat(events).containsExactly("open")
     }
 
     @Test
@@ -84,10 +104,10 @@ class LibraryContentTest {
     }
 
     @Test
-    fun `comics from other apps have a place of their own`() {
+    fun `single comics have a place of their own`() {
         show(LibraryUiState(comics = listOf(DUCK), copies = listOf(FROG), isLoading = false))
 
-        compose.onNodeWithText("From other apps").assertIsDisplayed()
+        compose.onNodeWithText("Single comics").assertIsDisplayed()
         compose.onNodeWithText("From your folder").assertIsDisplayed()
         compose.onNodeWithText("Frog").performClick()
 
@@ -98,7 +118,7 @@ class LibraryContentTest {
     fun `without a copy there is nothing to tell apart`() {
         show(DUCK)
 
-        compose.onNodeWithText("From other apps").assertDoesNotExist()
+        compose.onNodeWithText("Single comics").assertDoesNotExist()
         compose.onNodeWithText("From your folder").assertDoesNotExist()
     }
 
@@ -150,6 +170,7 @@ class LibraryContentTest {
         PekTheme {
             LibraryContent(
                 uiState = uiState,
+                onOpenFile = { events += "open" },
                 onChooseFolder = { events += "choose" },
                 onRefresh = { events += "refresh" },
                 onRetry = { events += "retry" },

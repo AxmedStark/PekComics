@@ -28,7 +28,7 @@ import az.pekstudios.platform.ui.component.PekErrorView
 import az.pekstudios.platform.ui.component.PekLoadingView
 import az.pekstudios.platform.ui.theme.PekTheme
 
-/** Between another app and the reader. [address] is where the other app has the file. */
+/** Between a chosen file and the reader. [address] is where another app has the file. */
 @Composable
 fun OpenFileScreen(
     address: String,

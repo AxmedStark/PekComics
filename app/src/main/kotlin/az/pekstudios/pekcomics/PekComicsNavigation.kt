@@ -18,13 +18,13 @@ internal data object LibraryRoute
 @Serializable
 internal data class ReaderRoute(val comicKey: String)
 
-/** The address of a file that another app wants to open here. */
+/** The address of a single file, from another app or chosen in this one. */
 @Serializable
 internal data class OpenFileRoute(val address: String)
 
 internal fun NavGraphBuilder.pekComicsScreens(navController: NavController) {
     composable<LibraryRoute> {
-        LibraryScreen(onComicClick = navController::openReader)
+        LibraryScreen(onComicClick = navController::openReader, onFileChosen = navController::openFile)
     }
 
     composable<OpenFileRoute> { backStackEntry ->
