@@ -1,5 +1,6 @@
 package az.pekstudios.pekcomics.core.data.repository
 
+import android.app.Application
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import az.pekstudios.pekcomics.core.archive.ComicFileOpener
@@ -26,7 +27,8 @@ import java.io.File
 class ComicRepositoryImplTest {
 
     private val fileApp = TestFileApp.start()
-    private val files = PhoneComicFiles(ApplicationProvider.getApplicationContext(), ComicFileOpener())
+    private val context = ApplicationProvider.getApplicationContext<Application>()
+    private val files = PhoneComicFiles(context, ComicFileOpener(context))
     private val repository = ComicRepositoryImpl(OpenComics(files), files)
 
     @Test
@@ -72,9 +74,8 @@ class ComicRepositoryImplTest {
     @Test
     fun `a path is not an address of a comic`() = runTest {
         val id = fileApp.addComic("1", 10)
-        val app = ApplicationProvider.getApplicationContext<android.app.Application>()
-        val copy = File(app.cacheDir, "own.cbz")
-        app.contentResolver.openInputStream(id.key.toUri())!!.use { it.copyTo(copy.outputStream()) }
+        val copy = File(context.cacheDir, "own.cbz")
+        context.contentResolver.openInputStream(id.key.toUri())!!.use { it.copyTo(copy.outputStream()) }
 
         assertThat(repository.open(ComicId(copy.toUri().toString()))).isEqualTo(UNAVAILABLE)
         assertThat(repository.open(ComicId("not an address"))).isEqualTo(UNAVAILABLE)

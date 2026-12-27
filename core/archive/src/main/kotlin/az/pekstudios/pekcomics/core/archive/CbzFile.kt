@@ -57,18 +57,7 @@ internal class CbzFile private constructor(
         private const val BUFFER_BYTES = 64 * 1024
 
         fun open(channel: FileChannel, limits: ArchiveLimits): CbzFile {
-            val pages = channel.readZipList()
-                .filter { isPage(it.name) }
-                .sortedWith(compareBy(NaturalOrder) { it.name })
-
-            val problem = when {
-                pages.isEmpty() -> DataError.File.Empty
-                pages.any { it.isLocked } -> DataError.File.Protected
-                pages.size > limits.pages -> DataError.File.TooLarge
-                pages.sumOf { it.size } > limits.totalBytes -> DataError.File.TooLarge
-                else -> null
-            }
-            if (problem != null) throw FileProblem(problem)
+            val pages = channel.readZipList().asSequence().findPages(limits)
             return CbzFile(channel, pages, limits)
         }
     }

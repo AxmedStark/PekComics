@@ -3,8 +3,8 @@
 Android app for reading comics and seeing when new ones come out.
 
 It is at its start. You choose the folder where you keep your comics, and the app
-shows their covers and how far you have read each one. It opens CBZ files; CBR and
-PDF come next.
+shows their covers and how far you have read each one. It opens CBZ and CBR files;
+PDF comes next.
 
 | | |
 |---|---|
@@ -35,6 +35,7 @@ No keys and no Firebase config are needed so far.
 ```bash
 ./gradlew assembleDevDebug          # build for development
 ./gradlew test                      # all unit tests
+./gradlew :core:archive:connectedDebugAndroidTest  # the library for CBR files, needs an emulator or a phone
 ./gradlew lintDevDebug              # lint
 ./gradlew detekt                    # Kotlin code checks, rules in pek-platform/config/detekt.yml
 ./gradlew spotlessApply             # format the code, rules in .editorconfig

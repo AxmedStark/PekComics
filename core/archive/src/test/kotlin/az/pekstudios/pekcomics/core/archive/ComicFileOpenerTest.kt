@@ -1,5 +1,7 @@
 package az.pekstudios.pekcomics.core.archive
 
+import android.os.ParcelFileDescriptor
+import androidx.test.core.app.ApplicationProvider
 import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.common.PekResult
 import az.pekstudios.platform.common.getOrNull
@@ -7,11 +9,14 @@ import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import java.io.FileInputStream
-import java.nio.channels.FileChannel
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
 class ComicFileOpenerTest {
 
     @get:Rule
@@ -201,23 +206,23 @@ class ComicFileOpenerTest {
 
     @Test
     fun `a file that is gone before opening is unavailable`() {
-        val channel = channelOf(zipOf("1.jpg" to page("one")))
-        channel.close()
+        val file = fileOf(zipOf("1.jpg" to page("one")))
+        file.close()
 
-        assertThat(ComicFileOpener().openPack(channel)).isEqualTo(PekResult.Failure(DataError.File.Unavailable))
+        assertThat(opener().openPack(file)).isEqualTo(PekResult.Failure(DataError.File.Unavailable))
     }
 
     @Test
     fun `the file is closed with the comic, or at once when it cannot be opened`() {
-        val good = channelOf(zipOf("1.jpg" to page("one")))
-        val comic = checkNotNull(ComicFileOpener().openPack(good).getOrNull())
-        assertThat(good.isOpen).isTrue()
+        val good = fileOf(zipOf("1.jpg" to page("one")))
+        val comic = checkNotNull(opener().openPack(good).getOrNull())
+        assertThat(good.fileDescriptor.valid()).isTrue()
         comic.close()
-        assertThat(good.isOpen).isFalse()
+        assertThat(good.fileDescriptor.valid()).isFalse()
 
-        val bad = channelOf(page("no comic"))
-        ComicFileOpener().openPack(bad)
-        assertThat(bad.isOpen).isFalse()
+        val bad = fileOf(page("no comic"))
+        opener().openPack(bad)
+        assertThat(bad.fileDescriptor.valid()).isFalse()
     }
 
     private fun page(text: String) = text.toByteArray()
@@ -227,15 +232,19 @@ class ComicFileOpenerTest {
     private fun PekResult<ByteArray>.text() = getOrNull()?.decodeToString()
 
     private fun open(bytes: ByteArray, limits: ArchiveLimits = ArchiveLimits()): PagePack {
-        val result = ComicFileOpener(limits).openPack(channelOf(bytes))
+        val result = opener(limits).openPack(fileOf(bytes))
         return checkNotNull(result.getOrNull()) { "$result" }
     }
 
     private fun errorOf(bytes: ByteArray, limits: ArchiveLimits = ArchiveLimits()): DataError? =
-        (ComicFileOpener(limits).openPack(channelOf(bytes)) as? PekResult.Failure)?.error
+        (opener(limits).openPack(fileOf(bytes)) as? PekResult.Failure)?.error
 
-    private fun channelOf(bytes: ByteArray): FileChannel =
-        FileInputStream(folder.newFile().apply { writeBytes(bytes) }).channel
+    private fun opener(limits: ArchiveLimits = ArchiveLimits()) =
+        ComicFileOpener(ApplicationProvider.getApplicationContext(), limits)
+
+    private fun fileOf(bytes: ByteArray): ParcelFileDescriptor = folder.newFile().apply {
+        writeBytes(bytes)
+    }.forReading()
 
     private companion object {
         /** Size of the last part of a zip, and where it says at which position the list of files starts. */

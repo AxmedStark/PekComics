@@ -5,6 +5,10 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.10] - 2026-12-27
+### Added
+- **CBR Files:** The app opens comics in CBR files too. A separate process without any rights reads them, so a harmful file cannot get at the app or its data. Files with a password cannot be opened, and neither can files from before 2013 that have all pages packed as one block. The app says so.
+
 ## [0.1.9] - 2026-12-27
 ### Added
 - **My Comics:** The app now starts with your comics: choose a folder once, and you see their covers and how far you have read each one. Tap one to read it, pull the list down to find new files.

@@ -11,7 +11,6 @@ import az.pekstudios.pekcomics.core.model.ComicId
 import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.common.PekResult
 import dagger.hilt.android.qualifiers.ApplicationContext
-import java.nio.channels.FileChannel
 import javax.inject.Inject
 
 /** The user's own files. Android gives them out through other apps, such as the file app. */
@@ -21,20 +20,18 @@ internal class PhoneComicFiles @Inject constructor(
 ) : ComicFiles {
 
     override fun open(id: ComicId): PekResult<ComicFile> =
-        channelOf(id)?.let(opener::open) ?: PekResult.Failure(DataError.File.Unavailable)
+        fileOf(id)?.let(opener::open) ?: PekResult.Failure(DataError.File.Unavailable)
 
     override fun title(id: ComicId): String {
         val name = askOtherApp { fileName(id) } ?: id.key.toUri().lastPathSegment.orEmpty()
         return titleOf(name)
     }
 
-    /** Closing the channel closes the file. */
-    private fun channelOf(id: ComicId): FileChannel? = askOtherApp {
+    private fun fileOf(id: ComicId): ParcelFileDescriptor? = askOtherApp {
         val uri = id.key.toUri()
         // Any other kind of address could point to the app's own files.
         if (uri.scheme != ContentResolver.SCHEME_CONTENT) return@askOtherApp null
         context.contentResolver.openFileDescriptor(uri, "r")
-            ?.let { ParcelFileDescriptor.AutoCloseInputStream(it).channel }
     }
 
     private fun fileName(id: ComicId): String? =
