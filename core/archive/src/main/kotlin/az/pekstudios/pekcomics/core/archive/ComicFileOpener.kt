@@ -10,7 +10,7 @@ import az.pekstudios.platform.common.map
 import az.pekstudios.platform.common.onFailure
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.Closeable
-import java.nio.channels.FileChannel
+import java.io.FileInputStream
 import javax.inject.Inject
 
 class ComicFileOpener internal constructor(private val context: Context, private val limits: ArchiveLimits) {
@@ -22,17 +22,25 @@ class ComicFileOpener internal constructor(private val context: Context, private
     fun open(file: ParcelFileDescriptor): PekResult<ComicFile> =
         openPack(file).map { PictureComicFile(it, PictureDecoder(limits)) }
 
-    internal fun openPack(file: ParcelFileDescriptor): PekResult<PagePack> {
-        // Closing the channel closes the file.
-        val channel = ParcelFileDescriptor.AutoCloseInputStream(file).channel
-        return readingFile {
-            if (channel.isRar()) CbrFile.open(context, file, limits) else CbzFile.open(channel, limits)
-        }.onFailure { channel.close() }
-    }
+    internal fun openPack(file: ParcelFileDescriptor): PekResult<PagePack> = readingFile {
+        if (file.isRar()) {
+            CbrFile.open(context, file, limits)
+        } else {
+            CbzFile.open(ParcelFileDescriptor.AutoCloseInputStream(file).channel, limits)
+        }
+    }.onFailure { file.close() }
 
-    /** The name does not tell: many files that are called ".cbr" are zips. */
-    private fun FileChannel.isRar(): Boolean =
-        size() >= START_OF_RAR.size && readFully(0, START_OF_RAR.size).array().contentEquals(START_OF_RAR)
+    /**
+     * The name does not tell: many files that are called ".cbr" are zips.
+     *
+     * This stream does not own the file. One that does would close it as soon as Android cleans the stream up,
+     * while the comic is still open.
+     */
+    private fun ParcelFileDescriptor.isRar(): Boolean {
+        val channel = FileInputStream(fileDescriptor).channel
+        return channel.size() >= START_OF_RAR.size &&
+            channel.readFully(0, START_OF_RAR.size).array().contentEquals(START_OF_RAR)
+    }
 
     private companion object {
         /** Both kinds of RAR start with it, the older and the newer one. */

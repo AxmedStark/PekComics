@@ -111,6 +111,17 @@ class RarServiceTest {
         }
     }
 
+    /** Android closes the files of streams that nobody uses any more. The file of an open comic is none of them. */
+    @Test
+    fun theComicStaysOpenWhenAndroidFreesMemory() {
+        open(newRarOf(RarPage("1.jpg"), RarPage("2.jpg"))).use { comic ->
+            Runtime.getRuntime().gc()
+            System.runFinalization()
+
+            assertThat(comic.pages()).containsExactly("1.jpg", "2.jpg").inOrder()
+        }
+    }
+
     @Test
     fun aCrashOfTheProcessDoesNotEndTheComic() {
         open(newRarOf(RarPage("1.jpg"), RarPage("2.jpg"))).use { comic ->
