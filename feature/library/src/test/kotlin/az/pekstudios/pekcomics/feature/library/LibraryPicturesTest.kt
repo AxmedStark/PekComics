@@ -44,6 +44,12 @@ class LibraryPicturesTest {
     @Test
     fun `no folder yet`() = captureRoboImage("src/test/pictures/library_no_folder.png") { NoFolderPreview() }
 
+    @Test
+    fun `comics from other apps`() = captureRoboImage("src/test/pictures/library_copies.png") { CopiesPreview() }
+
+    @Test
+    fun `removing a copy`() = captureRoboImage("src/test/pictures/library_remove.png") { RemoveCopyPreview() }
+
     /** White with four boxes, in the shape of a comic page. */
     private fun drawnPage(): Bitmap {
         val bitmap = Bitmap.createBitmap(200, 300, Bitmap.Config.ARGB_8888)

@@ -4,6 +4,13 @@
     <string name="choose_folder">Choose a folder</string>
     <string name="no_folder">Choose the folder where you keep your comics. PekComics can read only that folder and never uploads anything.\n\nAndroid does not allow the Download folder itself. Make a folder inside it and move your comics there.</string>
     <string name="no_comics">There are no comics in this folder. PekComics can open CBZ, CBR and PDF files.</string>
+    <string name="from_other_apps">From other apps</string>
+    <string name="from_your_folder">From your folder</string>
+    <string name="remove_comic">Remove %1$s</string>
+    <string name="remove_title">Remove “%1$s”?</string>
+    <string name="remove_about">Only the copy in PekComics is deleted. The original file stays where it is.</string>
+    <string name="remove">Remove</string>
+    <string name="cancel">Cancel</string>
     <string name="page_of">%1$d / %2$d</string>
     <string name="finished">Finished</string>
 </resources>
