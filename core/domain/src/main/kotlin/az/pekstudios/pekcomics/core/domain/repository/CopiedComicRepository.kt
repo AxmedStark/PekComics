@@ -5,7 +5,7 @@ import az.pekstudios.pekcomics.core.model.LibraryComic
 import az.pekstudios.platform.common.PekResult
 import kotlinx.coroutines.flow.Flow
 
-/** Comics that came from other apps. They are copied, because the permission to read the file ends. */
+/** Comics that were opened one by one. They are copied, because the permission to read the file ends. */
 interface CopiedComicRepository {
 
     /** The newest first. */

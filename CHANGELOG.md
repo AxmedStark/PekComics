@@ -5,6 +5,12 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.18] - 2026-12-27
+### Added
+- **Open one comic:** "My comics" has a button to open a single file, without choosing a folder. It also works for files in the Download folder.
+### Changed
+- **Single comics:** The place for comics that were opened one by one has this name now, because they no longer come only from other apps.
+
 ## [0.1.17] - 2026-12-27
 ### Fixed
 - **Empty screen:** On Samsung phones the screen stayed empty when a comic was opened about four seconds after leaving PekComics. The app now asks for a new picture as soon as its window is in front.

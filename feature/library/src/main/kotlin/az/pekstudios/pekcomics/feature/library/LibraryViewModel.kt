@@ -32,7 +32,7 @@ data class LibraryItem(
 data class LibraryUiState(
     /** Null when no folder is chosen, or it is not known yet. */
     val comics: List<LibraryItem>? = null,
-    /** Came from other apps. */
+    /** Opened one by one, from another app or in this one. */
     val copies: List<LibraryItem> = emptyList(),
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,

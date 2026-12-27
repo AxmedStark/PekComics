@@ -1,12 +1,15 @@
 package az.pekstudios.pekcomics.feature.library
 
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocumentTree
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -25,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import az.pekstudios.pekcomics.core.model.ComicId
@@ -32,11 +36,23 @@ import az.pekstudios.pekcomics.core.model.ReadingProgress
 import az.pekstudios.platform.ui.component.PekButton
 import az.pekstudios.platform.ui.component.PekEmptyView
 import az.pekstudios.platform.ui.component.PekLoadingView
+import az.pekstudios.platform.ui.component.PekOutlinedButton
 import az.pekstudios.platform.ui.theme.PekTheme
 
+/** Every kind of file, because some file apps don't know the types of comics and would show them in gray. */
+private val ANY_FILE = arrayOf("*/*")
+
+/** [onFileChosen] gets the address of a single file. */
 @Composable
-fun LibraryScreen(onComicClick: (ComicId) -> Unit, viewModel: LibraryViewModel = hiltViewModel()) {
+fun LibraryScreen(
+    onComicClick: (ComicId) -> Unit,
+    onFileChosen: (String) -> Unit,
+    viewModel: LibraryViewModel = hiltViewModel(),
+) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val filePicker = rememberLauncherForActivityResult(OpenDocument()) { file ->
+        if (file != null) onFileChosen(file.toString())
+    }
     val folderPicker = rememberLauncherForActivityResult(OpenDocumentTree()) { folder ->
         // Null when the user left without choosing one.
         if (folder != null) viewModel.chooseFolder(folder.toString())
@@ -44,6 +60,7 @@ fun LibraryScreen(onComicClick: (ComicId) -> Unit, viewModel: LibraryViewModel =
 
     LibraryContent(
         uiState = uiState,
+        onOpenFile = { filePicker.launch(ANY_FILE) },
         onChooseFolder = { folderPicker.launch(null) },
         onRefresh = viewModel::refresh,
         onRetry = viewModel::retry,
@@ -56,6 +73,7 @@ fun LibraryScreen(onComicClick: (ComicId) -> Unit, viewModel: LibraryViewModel =
 @Composable
 internal fun LibraryContent(
     uiState: LibraryUiState,
+    onOpenFile: () -> Unit,
     onChooseFolder: () -> Unit,
     onRefresh: () -> Unit,
     onRetry: () -> Unit,
@@ -64,11 +82,24 @@ internal fun LibraryContent(
 ) {
     var keyToRemove by rememberSaveable { mutableStateOf<String?>(null) }
     val grid = @Composable { modifier: Modifier ->
-        ComicGrid(uiState, onChooseFolder, onRetry, onComicClick, onRemove = { keyToRemove = it.key }, modifier)
+        ComicGrid(
+            uiState = uiState,
+            onOpenFile = onOpenFile,
+            onChooseFolder = onChooseFolder,
+            onRetry = onRetry,
+            onComicClick = onComicClick,
+            onRemove = { keyToRemove = it.key },
+            modifier = modifier,
+        )
     }
 
     Scaffold(
-        topBar = { LibraryBar(onChooseFolder = onChooseFolder.takeIf { uiState.hasFolder }) },
+        topBar = {
+            LibraryBar(
+                onOpenFile = onOpenFile.takeIf { uiState.hasFolder || uiState.copies.isNotEmpty() },
+                onChooseFolder = onChooseFolder.takeIf { uiState.hasFolder },
+            )
+        },
         containerColor = MaterialTheme.colorScheme.background,
     ) { padding ->
         when {
@@ -84,7 +115,7 @@ internal fun LibraryContent(
 
             uiState.isLoading -> PekLoadingView(modifier = Modifier.padding(padding))
 
-            else -> NoFolder(onChooseFolder, modifier = Modifier.fillMaxSize().padding(padding))
+            else -> NoFolder(onOpenFile, onChooseFolder, modifier = Modifier.fillMaxSize().padding(padding))
         }
     }
 
@@ -93,13 +124,18 @@ internal fun LibraryContent(
     }
 }
 
-/** Without [onChooseFolder] there is only the title. */
+/** Without a function there is no button for it: then it is below, with a text. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun LibraryBar(onChooseFolder: (() -> Unit)?) {
+private fun LibraryBar(onOpenFile: (() -> Unit)?, onChooseFolder: (() -> Unit)?) {
     TopAppBar(
         title = { Text(stringResource(R.string.my_comics)) },
         actions = {
+            if (onOpenFile != null) {
+                IconButton(onClick = onOpenFile) {
+                    Icon(Icons.Outlined.FileOpen, contentDescription = stringResource(R.string.open_comic))
+                }
+            }
             if (onChooseFolder != null) {
                 IconButton(onClick = onChooseFolder) {
                     Icon(Icons.Default.FolderOpen, contentDescription = stringResource(R.string.choose_folder))
@@ -111,10 +147,15 @@ private fun LibraryBar(onChooseFolder: (() -> Unit)?) {
 }
 
 @Composable
-internal fun NoFolder(onChooseFolder: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
+internal fun NoFolder(onOpenFile: () -> Unit, onChooseFolder: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier = modifier,
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
         PekEmptyView(stringResource(R.string.no_folder))
-        PekButton(stringResource(R.string.choose_folder), onClick = onChooseFolder)
+        PekButton(stringResource(R.string.open_comic), onClick = onOpenFile)
+        PekOutlinedButton(stringResource(R.string.choose_folder), onClick = onChooseFolder)
     }
 }
 
@@ -127,13 +168,13 @@ internal fun LibraryPreview() = PekTheme {
         LibraryItem(ComicId("3"), "Space Duck 03 and the very long way home"),
         LibraryItem(ComicId("4"), "Space Duck 04"),
     )
-    LibraryContent(LibraryUiState(comics, isLoading = false), {}, {}, {}, {}, {})
+    LibraryContent(LibraryUiState(comics, isLoading = false), {}, {}, {}, {}, {}, {})
 }
 
 @Preview
 @Composable
 internal fun NoFolderPreview() = PekTheme {
-    LibraryContent(LibraryUiState(isLoading = false), {}, {}, {}, {}, {})
+    LibraryContent(LibraryUiState(isLoading = false), {}, {}, {}, {}, {}, {})
 }
 
 @Preview
@@ -144,7 +185,7 @@ internal fun CopiesPreview() = PekTheme {
         LibraryItem(ComicId("6"), "Moon Frog 02"),
     )
     val comics = listOf(LibraryItem(ComicId("1"), "Space Duck 01", ReadingProgress(page = 23, pageCount = 24)))
-    LibraryContent(LibraryUiState(comics, copies, isLoading = false), {}, {}, {}, {}, {})
+    LibraryContent(LibraryUiState(comics, copies, isLoading = false), {}, {}, {}, {}, {}, {})
 }
 
 @Preview

@@ -36,7 +36,7 @@ internal data class CopyLimits(
 )
 
 /**
- * The app's own copies of comics from other apps. Its functions block, so call them off the main thread.
+ * The app's own copies of comics that were opened one by one. Its functions block, so call them off the main thread.
  *
  * Every copy is a folder with the file and its title. It gets its real name, the hash of the file,
  * only when both are there: so a copy is there as a whole or not at all, and the same file only once.
