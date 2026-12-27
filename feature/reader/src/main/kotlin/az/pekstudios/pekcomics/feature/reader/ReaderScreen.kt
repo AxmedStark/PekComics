@@ -95,12 +95,18 @@ private fun BoxScope.ComicPages(comic: Comic, startPage: Int, onBackClick: () ->
         // The next page is loaded while the user still reads this one.
         beyondViewportPageCount = 1,
     ) { index ->
-        ComicPageView(ComicPage(comic.id, index), onClick = { areBarsShown = !areBarsShown })
+        ComicPageView(
+            page = ComicPage(comic.id, index),
+            isShown = index == pagerState.settledPage,
+            onClick = { areBarsShown = !areBarsShown },
+        )
     }
 
     if (areBarsShown) {
         TitleBar(comic.title, onBackClick)
         PageNumber(pagerState.currentPage + 1, comic.pageCount, modifier = Modifier.align(Alignment.BottomCenter))
+    } else {
+        HideSystemBars()
     }
 }
 
