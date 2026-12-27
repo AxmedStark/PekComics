@@ -101,7 +101,7 @@ class LibraryViewModelTest {
     }
 
     @Test
-    fun `comics from other apps are shown without a folder too`() = runTest {
+    fun `single comics are shown without a folder too`() = runTest {
         copies.all.value = listOf(DUCK, FROG)
         progress.all.value = mapOf(FROG.id to ReadingProgress(page = 3, pageCount = 10))
 
@@ -130,6 +130,20 @@ class LibraryViewModelTest {
             val state = expectMostRecentItem()
             assertThat(state.copies).isEmpty()
             assertThat(state.comics).containsExactly(LibraryItem(DUCK.id, "Duck"))
+        }
+    }
+
+    @Test
+    fun `the folder can be removed, and the single comics stay`() = runTest {
+        library.folder = "folder"
+        library.comics = listOf(DUCK)
+        copies.all.value = listOf(FROG)
+
+        viewModel.uiState.test {
+            viewModel.removeFolder()
+
+            assertThat(expectMostRecentItem())
+                .isEqualTo(LibraryUiState(copies = listOf(LibraryItem(FROG.id, "Frog")), isLoading = false))
         }
     }
 

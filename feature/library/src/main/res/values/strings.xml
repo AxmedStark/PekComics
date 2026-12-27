@@ -9,6 +9,9 @@
     <string name="remove_comic">Remove %1$s</string>
     <string name="remove_title">Remove “%1$s”?</string>
     <string name="remove_about">Only the copy in PekComics is deleted. The original file stays where it is.</string>
+    <string name="remove_folder">Remove the folder</string>
+    <string name="remove_folder_title">Remove the folder from PekComics?</string>
+    <string name="remove_folder_about">Your files stay where they are. You can choose the folder again later.</string>
     <string name="remove">Remove</string>
     <string name="cancel">Cancel</string>
     <string name="open_comic">Open a comic</string>

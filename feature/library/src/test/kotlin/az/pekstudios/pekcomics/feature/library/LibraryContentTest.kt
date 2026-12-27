@@ -115,11 +115,38 @@ class LibraryContentTest {
     }
 
     @Test
-    fun `without a copy there is nothing to tell apart`() {
+    fun `without a single comic there is only the folder`() {
         show(DUCK)
 
         compose.onNodeWithText("Single comics").assertDoesNotExist()
-        compose.onNodeWithText("From your folder").assertDoesNotExist()
+        compose.onNodeWithText("From your folder").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the folder is removed only after a question`() {
+        show(DUCK)
+
+        compose.onNodeWithContentDescription("Remove the folder").performClick()
+        compose.onNodeWithText("Cancel").performClick()
+        assertThat(events).isEmpty()
+
+        compose.onNodeWithContentDescription("Remove the folder").performClick()
+        compose.onNodeWithText("Your files stay", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Remove").performClick()
+
+        assertThat(events).containsExactly("remove folder")
+        compose.onNodeWithText("Remove").assertDoesNotExist()
+    }
+
+    /** Nothing else could get rid of the message. */
+    @Test
+    fun `a folder that is gone can be removed`() {
+        show(LibraryUiState(isLoading = false, error = DataError.File.Unavailable))
+
+        compose.onNodeWithContentDescription("Remove the folder").performClick()
+        compose.onNodeWithText("Remove").performClick()
+
+        assertThat(events).containsExactly("remove folder")
     }
 
     @Test
@@ -158,10 +185,10 @@ class LibraryContentTest {
 
     /** They are the user's own files. */
     @Test
-    fun `comics in the folder can't be removed`() {
+    fun `one comic of the folder can't be removed`() {
         show(DUCK)
 
-        compose.onNodeWithContentDescription("Remove", substring = true).assertDoesNotExist()
+        compose.onNodeWithContentDescription("Remove Duck").assertDoesNotExist()
     }
 
     private fun show(vararg comics: LibraryItem) = show(LibraryUiState(comics.toList(), isLoading = false))
@@ -176,6 +203,7 @@ class LibraryContentTest {
                 onRetry = { events += "retry" },
                 onComicClick = { events += it.key },
                 onRemoveCopy = { events += "remove ${it.key}" },
+                onRemoveFolder = { events += "remove folder" },
             )
         }
     }

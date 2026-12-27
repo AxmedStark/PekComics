@@ -112,6 +112,17 @@ class LibraryRepositoryImplTest {
     }
 
     @Test
+    fun `a removed folder is forgotten together with the permission`() = runTest {
+        fileApp.addFile("comics", "a.cbz")
+        library.chooseFolder(addressOf("comics"))
+
+        library.removeFolder()
+
+        assertThat(library.comics()).isEqualTo(PekResult.Success(null))
+        assertThat(context.contentResolver.persistedUriPermissions).isEmpty()
+    }
+
+    @Test
     fun `choosing the same folder again keeps it`() = runTest {
         fileApp.addFile("comics", "a.cbz")
 

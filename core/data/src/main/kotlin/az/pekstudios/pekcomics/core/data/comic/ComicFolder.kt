@@ -32,11 +32,12 @@ internal class ComicFolder @Inject constructor(@ApplicationContext private val c
         val folder = address.toUri()
         askOtherApp { resolver.takePersistableUriPermission(folder, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
             ?: return PekResult.Failure(DataError.File.Unavailable)
-        chosenFolders().filter { it != folder }.forEach { old ->
-            askOtherApp { resolver.releasePersistableUriPermission(old, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-        }
+        forget(chosenFolders() - folder)
         return PekResult.Success(Unit)
     }
+
+    /** The files stay, only the permission to read them ends. */
+    fun remove() = forget(chosenFolders())
 
     /** Null when no folder is chosen. */
     fun comics(): PekResult<List<LibraryComic>?> {
@@ -46,6 +47,10 @@ internal class ComicFolder @Inject constructor(@ApplicationContext private val c
             LibraryComic(ComicId(address.toString()), title = titleOf(file.name))
         }
         return if (comics != null) PekResult.Success(comics) else PekResult.Failure(DataError.File.Unavailable)
+    }
+
+    private fun forget(folders: List<Uri>) = folders.forEach { folder ->
+        askOtherApp { resolver.releasePersistableUriPermission(folder, Intent.FLAG_GRANT_READ_URI_PERMISSION) }
     }
 
     private fun chosenFolders(): List<Uri> = resolver.persistedUriPermissions
