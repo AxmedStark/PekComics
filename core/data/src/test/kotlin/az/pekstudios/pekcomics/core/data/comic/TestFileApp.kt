@@ -39,7 +39,8 @@ internal class TestFileApp : ContentProvider() {
         val bytes = ByteArrayOutputStream()
         ZipOutputStream(bytes).use { zip ->
             pageWidths.forEachIndexed { index, width ->
-                zip.putNextEntry(ZipEntry("$index.png"))
+                // Without a fixed time the same comic would have other bytes two seconds later.
+                zip.putNextEntry(ZipEntry("$index.png").apply { time = 0 })
                 zip.write(pictureOf(width))
             }
         }
