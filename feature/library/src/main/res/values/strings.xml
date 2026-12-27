@@ -11,6 +11,9 @@
     <string name="remove_about">Only the copy in PekComics is deleted. The original file stays where it is.</string>
     <string name="remove">Remove</string>
     <string name="cancel">Cancel</string>
+    <string name="open_comic">Open a comic</string>
+    <string name="copying">PekComics makes its own copy, because it may read this file only now. You find the comic in "My comics" later.</string>
+    <string name="back">Back</string>
     <string name="page_of">%1$d / %2$d</string>
     <string name="finished">Finished</string>
 </resources>
