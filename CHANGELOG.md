@@ -5,6 +5,11 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.7] - 2026-12-27
+### Added
+- **Zoom:** Zoom into a page with two fingers or a double tap. One finger moves the page, and turns it at the edge. A page stays sharp when it is zoomed in, and is whole again when you come back to it.
+- **Full Screen:** A tap on the page also hides the clock and the buttons of the phone.
+
 ## [0.1.6] - 2026-12-27
 ### Added
 - **Reader:** Swipe through the pages of a comic, with the page number at the bottom. It goes on at the page where you stopped. A tap hides everything but the page. A broken page can be tried again and doesn't stop the others. No screen leads to it yet, the list of your comics comes later.
