@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import az.pekstudios.pekcomics.core.model.ComicId
 import az.pekstudios.pekcomics.core.model.LibraryComic
 import az.pekstudios.pekcomics.core.model.ReadingProgress
+import az.pekstudios.pekcomics.core.testing.repository.FakeCopiedComicRepository
 import az.pekstudios.pekcomics.core.testing.repository.FakeLibraryRepository
 import az.pekstudios.pekcomics.core.testing.repository.FakeReadingProgressRepository
 import az.pekstudios.platform.common.DataError
@@ -20,8 +21,9 @@ class LibraryViewModelTest {
     val mainDispatcherRule = MainDispatcherRule()
 
     private val library = FakeLibraryRepository()
+    private val copies = FakeCopiedComicRepository()
     private val progress = FakeReadingProgressRepository()
-    private val viewModel by lazy { LibraryViewModel(library, progress) }
+    private val viewModel by lazy { LibraryViewModel(library, copies, progress) }
 
     @Test
     fun `at first there is no folder`() = runTest {
@@ -95,6 +97,39 @@ class LibraryViewModelTest {
             viewModel.chooseFolder("folder")
 
             assertThat(expectMostRecentItem().error).isEqualTo(DataError.File.Unavailable)
+        }
+    }
+
+    @Test
+    fun `comics from other apps are shown without a folder too`() = runTest {
+        copies.all.value = listOf(DUCK, FROG)
+        progress.all.value = mapOf(FROG.id to ReadingProgress(page = 3, pageCount = 10))
+
+        viewModel.uiState.test {
+            assertThat(expectMostRecentItem()).isEqualTo(
+                LibraryUiState(
+                    copies = listOf(
+                        LibraryItem(DUCK.id, "Duck"),
+                        LibraryItem(FROG.id, "Frog", ReadingProgress(page = 3, pageCount = 10)),
+                    ),
+                    isLoading = false,
+                ),
+            )
+        }
+    }
+
+    @Test
+    fun `a copy can be removed, and the comics of the folder stay`() = runTest {
+        library.folder = "folder"
+        library.comics = listOf(DUCK)
+        copies.all.value = listOf(FROG)
+
+        viewModel.uiState.test {
+            viewModel.removeCopy(FROG.id)
+
+            val state = expectMostRecentItem()
+            assertThat(state.copies).isEmpty()
+            assertThat(state.comics).containsExactly(LibraryItem(DUCK.id, "Duck"))
         }
     }
 

@@ -2,6 +2,7 @@ package az.pekstudios.pekcomics.feature.library
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import az.pekstudios.pekcomics.core.domain.repository.CopiedComicRepository
 import az.pekstudios.pekcomics.core.domain.repository.LibraryRepository
 import az.pekstudios.pekcomics.core.domain.repository.ReadingProgressRepository
 import az.pekstudios.pekcomics.core.model.ComicId
@@ -31,14 +32,20 @@ data class LibraryItem(
 data class LibraryUiState(
     /** Null when no folder is chosen, or it is not known yet. */
     val comics: List<LibraryItem>? = null,
+    /** Came from other apps. */
+    val copies: List<LibraryItem> = emptyList(),
     val isLoading: Boolean = true,
     val isRefreshing: Boolean = false,
     val error: DataError? = null,
-)
+) {
+    /** It can still be a folder that can't be read. */
+    val hasFolder get() = comics != null || error != null
+}
 
 @HiltViewModel
 class LibraryViewModel @Inject constructor(
     private val libraryRepository: LibraryRepository,
+    private val copiedComicRepository: CopiedComicRepository,
     progressRepository: ReadingProgressRepository,
 ) : ViewModel() {
 
@@ -53,9 +60,14 @@ class LibraryViewModel @Inject constructor(
     private val folder = MutableStateFlow(Folder())
     private var loadJob: Job? = null
 
-    val uiState: StateFlow<LibraryUiState> = combine(folder, progressRepository.all) { folder, progress ->
+    val uiState: StateFlow<LibraryUiState> = combine(
+        folder,
+        copiedComicRepository.all,
+        progressRepository.all,
+    ) { folder, copies, progress ->
         LibraryUiState(
-            comics = folder.comics?.map { LibraryItem(it.id, it.title, progress[it.id]) },
+            comics = folder.comics?.withProgress(progress),
+            copies = copies.withProgress(progress),
             isLoading = folder.isLoading,
             isRefreshing = folder.isRefreshing,
             error = folder.error,
@@ -76,6 +88,10 @@ class LibraryViewModel @Inject constructor(
 
     fun retry() = load()
 
+    fun removeCopy(id: ComicId) {
+        viewModelScope.launch { copiedComicRepository.remove(id) }
+    }
+
     private fun load(prepare: suspend () -> PekResult<Unit> = { PekResult.Success(Unit) }) {
         folder.value = Folder()
         launchLoad { prepare().flatMap { libraryRepository.comics() } }
@@ -90,4 +106,7 @@ class LibraryViewModel @Inject constructor(
             }
         }
     }
+
+    private fun List<LibraryComic>.withProgress(progress: Map<ComicId, ReadingProgress>) =
+        map { LibraryItem(it.id, it.title, progress[it.id]) }
 }

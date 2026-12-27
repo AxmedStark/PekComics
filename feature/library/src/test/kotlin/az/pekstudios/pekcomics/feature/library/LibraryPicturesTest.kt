@@ -12,6 +12,8 @@ import coil.ImageLoader
 import coil.decode.DataSource
 import coil.intercept.Interceptor
 import coil.request.SuccessResult
+import com.dropbox.differ.SimpleImageComparator
+import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
 import org.junit.After
 import org.junit.Before
@@ -43,6 +45,24 @@ class LibraryPicturesTest {
 
     @Test
     fun `no folder yet`() = captureRoboImage("src/test/pictures/library_no_folder.png") { NoFolderPreview() }
+
+    @Test
+    fun `comics from other apps`() = captureRoboImage("src/test/pictures/library_copies.png") { CopiesPreview() }
+
+    @Test
+    fun `removing a copy`() =
+        captureRoboImage("src/test/pictures/library_remove.png", roborazziOptions = oneStep) { RemoveCopyPreview() }
+
+    /**
+     * Linux and macOS draw the round corners of a dialog one step of 255 apart,
+     * in the colors and the transparency. The default allows that in three of
+     * the four only.
+     */
+    private val oneStep = RoborazziOptions(
+        compareOptions = RoborazziOptions.CompareOptions(
+            imageComparator = SimpleImageComparator(maxDistance = 0.008F),
+        ),
+    )
 
     /** White with four boxes, in the shape of a comic page. */
     private fun drawnPage(): Bitmap {

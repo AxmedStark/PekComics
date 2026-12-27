@@ -6,6 +6,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import az.pekstudios.pekcomics.core.model.ComicId
@@ -82,6 +83,67 @@ class LibraryContentTest {
         assertThat(events).containsExactly("refresh")
     }
 
+    @Test
+    fun `comics from other apps have a place of their own`() {
+        show(LibraryUiState(comics = listOf(DUCK), copies = listOf(FROG), isLoading = false))
+
+        compose.onNodeWithText("From other apps").assertIsDisplayed()
+        compose.onNodeWithText("From your folder").assertIsDisplayed()
+        compose.onNodeWithText("Frog").performClick()
+
+        assertThat(events).containsExactly("frog")
+    }
+
+    @Test
+    fun `without a copy there is nothing to tell apart`() {
+        show(DUCK)
+
+        compose.onNodeWithText("From other apps").assertDoesNotExist()
+        compose.onNodeWithText("From your folder").assertDoesNotExist()
+    }
+
+    @Test
+    fun `with a copy but without a folder it still asks for one`() {
+        show(LibraryUiState(copies = listOf(FROG), isLoading = false))
+
+        compose.onNodeWithText("Frog").assertIsDisplayed()
+        compose.onNodeWithText("Choose a folder").performScrollTo().performClick()
+
+        assertThat(events).containsExactly("choose")
+    }
+
+    @Test
+    fun `copies are shown while the folder is still loading`() {
+        show(LibraryUiState(copies = listOf(FROG), isLoading = true))
+
+        compose.onNodeWithText("Frog").assertIsDisplayed()
+        compose.onNodeWithText("Choose a folder").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a copy is removed only after a question`() {
+        show(LibraryUiState(copies = listOf(FROG), isLoading = false))
+
+        compose.onNodeWithContentDescription("Remove Frog").performClick()
+        compose.onNodeWithText("Cancel").performClick()
+        assertThat(events).isEmpty()
+
+        compose.onNodeWithContentDescription("Remove Frog").performClick()
+        compose.onNodeWithText("The original file stays", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("Remove").performClick()
+
+        assertThat(events).containsExactly("remove frog")
+        compose.onNodeWithText("Remove").assertDoesNotExist()
+    }
+
+    /** They are the user's own files. */
+    @Test
+    fun `comics in the folder can't be removed`() {
+        show(DUCK)
+
+        compose.onNodeWithContentDescription("Remove", substring = true).assertDoesNotExist()
+    }
+
     private fun show(vararg comics: LibraryItem) = show(LibraryUiState(comics.toList(), isLoading = false))
 
     private fun show(uiState: LibraryUiState) = compose.setContent {
@@ -92,7 +154,13 @@ class LibraryContentTest {
                 onRefresh = { events += "refresh" },
                 onRetry = { events += "retry" },
                 onComicClick = { events += it.key },
+                onRemoveCopy = { events += "remove ${it.key}" },
             )
         }
+    }
+
+    private companion object {
+        val DUCK = LibraryItem(ComicId("duck"), "Duck")
+        val FROG = LibraryItem(ComicId("frog"), "Frog")
     }
 }
