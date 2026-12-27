@@ -1,7 +1,7 @@
 package az.pekstudios.pekcomics.core.archive
 
-/** Sorts the names of pages as a person does: page 10 comes after page 9. */
-internal object NaturalOrder : Comparator<String> {
+/** Sorts the names of files as a person does: page 10 comes after page 9. */
+object NaturalOrder : Comparator<String> {
 
     override fun compare(a: String, b: String): Int {
         val first = parts(a)

@@ -3,6 +3,7 @@ package az.pekstudios.pekcomics.core.database
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Test
@@ -30,6 +31,16 @@ class ReadingProgressDaoTest {
 
         assertThat(dao.find("second")).isEqualTo(ReadingProgressEntity("second", page = 7, pageCount = 30))
         assertThat(dao.find("third")).isNull()
+    }
+
+    @Test
+    fun `it gives all comics at once`() = runTest {
+        val first = ReadingProgressEntity("first", page = 3, pageCount = 20)
+        val second = ReadingProgressEntity("second", page = 7, pageCount = 30)
+        dao.save(first)
+        dao.save(second)
+
+        assertThat(dao.all().first()).containsExactly(first, second)
     }
 
     @Test

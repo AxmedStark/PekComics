@@ -4,7 +4,10 @@ import android.database.SQLException
 import az.pekstudios.pekcomics.core.database.ReadingProgressDao
 import az.pekstudios.pekcomics.core.database.ReadingProgressEntity
 import az.pekstudios.pekcomics.core.model.ComicId
+import az.pekstudios.pekcomics.core.model.ReadingProgress
 import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 
@@ -26,6 +29,13 @@ class ReadingProgressRepositoryImplTest {
         assertThat(repository.lastPage(COMIC)).isEqualTo(0)
     }
 
+    @Test
+    fun `it tells how far every comic is read`() = runTest {
+        repository.save(COMIC, page = 12, pageCount = 40)
+
+        assertThat(repository.all.firstOrNull()).containsExactly(COMIC, ReadingProgress(page = 12, pageCount = 40))
+    }
+
     /** For example because the phone has no space left. Reading has to go on. */
     @Test
     fun `a broken database does not stop the reading`() = runTest {
@@ -34,6 +44,7 @@ class ReadingProgressRepositoryImplTest {
         repository.save(COMIC, page = 12, pageCount = 40)
 
         assertThat(repository.lastPage(COMIC)).isEqualTo(0)
+        assertThat(repository.all.firstOrNull()).isEmpty()
     }
 
     private class FakeReadingProgressDao : ReadingProgressDao {
@@ -43,6 +54,11 @@ class ReadingProgressRepositoryImplTest {
         override suspend fun find(comicId: String): ReadingProgressEntity? {
             error?.let { throw it }
             return saved[comicId]
+        }
+
+        override fun all() = flow {
+            error?.let { throw it }
+            emit(saved.values.toList())
         }
 
         override suspend fun save(progress: ReadingProgressEntity) {
