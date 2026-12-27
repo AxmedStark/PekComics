@@ -1,0 +1,130 @@
+package az.pekstudios.pekcomics.core.data.repository
+
+import android.content.Context
+import androidx.core.net.toUri
+import androidx.test.core.app.ApplicationProvider
+import az.pekstudios.pekcomics.core.data.comic.ComicFolder
+import az.pekstudios.pekcomics.core.data.comic.TestFolderApp
+import az.pekstudios.pekcomics.core.data.comic.TestFolderApp.Companion.addressOf
+import az.pekstudios.pekcomics.core.model.ComicId
+import az.pekstudios.pekcomics.core.model.LibraryComic
+import az.pekstudios.platform.common.DataError
+import az.pekstudios.platform.common.PekResult
+import az.pekstudios.platform.common.getOrNull
+import com.google.common.truth.Truth.assertThat
+import kotlinx.coroutines.test.runTest
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+
+@RunWith(RobolectricTestRunner::class)
+@Config(sdk = [35])
+class LibraryRepositoryImplTest {
+
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val fileApp = TestFolderApp.start()
+    private val library = LibraryRepositoryImpl(ComicFolder(context))
+
+    @Test
+    fun `at first no folder is chosen`() = runTest {
+        assertThat(library.comics()).isEqualTo(PekResult.Success(null))
+    }
+
+    @Test
+    fun `it finds the comics in the folder, in the order a person expects`() = runTest {
+        fileApp.addFile("comics", "Space Duck 10.cbz")
+        fileApp.addFile("comics", "Space Duck 9.CBZ")
+        fileApp.addFile("comics", "holiday.jpg")
+        fileApp.addFile("comics", name = null, id = "nameless")
+
+        library.chooseFolder(addressOf("comics"))
+
+        assertThat(titles()).containsExactly("Space Duck 9", "Space Duck 10").inOrder()
+    }
+
+    @Test
+    fun `it looks into the folders inside too`() = runTest {
+        fileApp.addFolder("comics", "Duck")
+        fileApp.addFolder("comics/Duck", "Old")
+        fileApp.addFile("comics/Duck/Old", "Space Duck 1.cbz")
+
+        library.chooseFolder(addressOf("comics"))
+
+        assertThat(titles()).containsExactly("Space Duck 1")
+    }
+
+    /** The address that opens the file, with the permission for the whole folder in it. */
+    @Test
+    fun `a comic can be opened by its id`() = runTest {
+        fileApp.addFile("comics", "a.cbz", id = "id of a")
+
+        library.chooseFolder(addressOf("comics"))
+
+        val id = ComicId(addressOf("comics") + "/document/id%20of%20a")
+        assertThat(library.comics().getOrNull()).containsExactly(LibraryComic(id, "a"))
+    }
+
+    @Test
+    fun `a folder that contains itself does not go on forever`() = runTest {
+        fileApp.addFolder("comics", "again", id = "comics")
+        fileApp.addFile("comics", "a.cbz")
+
+        library.chooseFolder(addressOf("comics"))
+
+        assertThat(titles()).containsExactly("a")
+    }
+
+    @Test
+    fun `one broken folder does not hide the others`() = runTest {
+        fileApp.addFolder("comics", "bad")
+        fileApp.addFile("comics", "a.cbz")
+        fileApp.broken += "comics/bad"
+
+        library.chooseFolder(addressOf("comics"))
+
+        assertThat(titles()).containsExactly("a")
+    }
+
+    /** For example on a memory card that was taken out. */
+    @Test
+    fun `a folder that is gone says so`() = runTest {
+        library.chooseFolder(addressOf("gone"))
+
+        assertThat(library.comics()).isEqualTo(PekResult.Failure(DataError.File.Unavailable))
+    }
+
+    @Test
+    fun `a new folder takes the place of the old one`() = runTest {
+        fileApp.addFile("old", "a.cbz")
+        fileApp.addFile("new", "b.cbz")
+
+        library.chooseFolder(addressOf("old"))
+        library.chooseFolder(addressOf("new"))
+
+        assertThat(titles()).containsExactly("b")
+        assertThat(context.contentResolver.persistedUriPermissions.map { it.uri })
+            .containsExactly(addressOf("new").toUri())
+    }
+
+    @Test
+    fun `choosing the same folder again keeps it`() = runTest {
+        fileApp.addFile("comics", "a.cbz")
+
+        repeat(2) { library.chooseFolder(addressOf("comics")) }
+
+        assertThat(titles()).containsExactly("a")
+    }
+
+    /** Someone with an endless number of files must not fill the memory. */
+    @Test
+    fun `the number of comics is limited`() = runTest {
+        repeat(5_001) { fileApp.addFile("comics", "$it.cbz") }
+
+        library.chooseFolder(addressOf("comics"))
+
+        assertThat(titles()).hasSize(5_000)
+    }
+
+    private suspend fun titles(): List<String>? = library.comics().getOrNull()?.map { it.title }
+}

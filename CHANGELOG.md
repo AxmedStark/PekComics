@@ -5,6 +5,10 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.8] - 2026-12-27
+### Added
+- **Your Folder:** The app can find the comics in a folder that you pick, also in the folders inside it. It gets no other files to see, and Android remembers the folder. No screen uses it yet.
+
 ## [0.1.7] - 2026-12-27
 ### Added
 - **Zoom:** Zoom into a page with two fingers or a double tap. One finger moves the page, and turns it at the edge. A page stays sharp when it is zoomed in, and is whole again when you come back to it.
