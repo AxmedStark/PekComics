@@ -1,8 +1,17 @@
 package az.pekstudios.pekcomics
 
+import androidx.activity.compose.setContent
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.navigation.NavHostController
+import androidx.navigation.compose.rememberNavController
+import az.pekstudios.pekcomics.core.model.ComicId
+import az.pekstudios.platform.ui.theme.PekTheme
+import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -17,9 +26,66 @@ class MainActivityTest {
     @get:Rule
     val compose = createAndroidComposeRule<MainActivity>()
 
+    private lateinit var navController: NavHostController
+
     @Test
-    fun `the app starts and says its name`() {
-        compose.onNodeWithText("PekComics").assertIsDisplayed()
-        compose.onNodeWithText("Comics are coming soon.").assertIsDisplayed()
+    fun `the app starts with the comics and asks for a folder`() {
+        compose.onNodeWithText("My comics").assertIsDisplayed()
+        compose.waitUntil { compose.onNodeWithText("Choose a folder").isShown() }
+    }
+
+    /** Android's addresses are full of signs that mean something in a route. */
+    @Test
+    fun `the reader gets the address of the comic unchanged`() {
+        openReader()
+
+        assertThat(navController.currentBackStackEntry?.comicId()).isEqualTo(COMIC)
+    }
+
+    @Test
+    fun `the arrow of the reader leads back to the comics`() {
+        openReader()
+
+        compose.onNodeWithContentDescription("Back").performClick()
+
+        compose.onNodeWithText("My comics").assertIsDisplayed()
+    }
+
+    @Test
+    fun `leaving the reader twice does not leave an empty screen`() {
+        openReader()
+
+        compose.runOnUiThread { repeat(2) { navController.leaveReader() } }
+
+        compose.onNodeWithText("My comics").assertIsDisplayed()
+    }
+
+    /** Two quick taps on a comic. */
+    @Test
+    fun `the same comic opens only once`() {
+        openReader()
+        compose.runOnUiThread { navController.openReader(COMIC) }
+        compose.runOnUiThread { navController.leaveReader() }
+
+        compose.onNodeWithText("My comics").assertIsDisplayed()
+    }
+
+    private fun openReader() {
+        compose.runOnUiThread {
+            compose.activity.setContent {
+                navController = rememberNavController()
+                PekTheme { PekComicsApp(navController) }
+            }
+        }
+        compose.waitForIdle()
+        compose.runOnUiThread { navController.openReader(COMIC) }
+        compose.onNodeWithContentDescription("Back").assertIsDisplayed()
+    }
+
+    private fun SemanticsNodeInteraction.isShown() = runCatching { assertIsDisplayed() }.isSuccess
+
+    private companion object {
+        val COMIC =
+            ComicId("content://files.example/tree/primary%3AComics/document/primary%3AComics%2FDuck%20%231%3F.cbz")
     }
 }

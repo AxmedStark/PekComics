@@ -2,8 +2,9 @@
 
 Android app for reading comics and seeing when new ones come out.
 
-It is at its very start: the app opens and shows its name. The reader is there, but
-no screen leads to it yet. The list of your own comics comes next.
+It is at its start. You choose the folder where you keep your comics, and the app
+shows their covers and how far you have read each one. It opens CBZ files; CBR and
+PDF come next.
 
 | | |
 |---|---|

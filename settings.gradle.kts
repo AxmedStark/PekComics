@@ -55,4 +55,5 @@ include(":core:testing")
 apply(from = "pek-platform/modules.settings.gradle.kts")
 
 // Features
+include(":feature:library")
 include(":feature:reader")
