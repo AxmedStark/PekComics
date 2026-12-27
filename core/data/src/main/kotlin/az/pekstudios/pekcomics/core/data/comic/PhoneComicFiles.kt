@@ -3,7 +3,6 @@ package az.pekstudios.pekcomics.core.data.comic
 import android.content.ContentResolver
 import android.content.Context
 import android.os.ParcelFileDescriptor
-import android.provider.OpenableColumns
 import androidx.core.net.toUri
 import az.pekstudios.pekcomics.core.archive.ComicFile
 import az.pekstudios.pekcomics.core.archive.ComicFileOpener
@@ -13,19 +12,17 @@ import az.pekstudios.platform.common.PekResult
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
-/** The user's own files. Android gives them out through other apps, such as the file app. */
+/** The user's own files. Android gives them out through other apps, such as the file app. Or they are copies. */
 internal class PhoneComicFiles @Inject constructor(
     @ApplicationContext private val context: Context,
     private val opener: ComicFileOpener,
+    private val copies: ComicCopies,
 ) : ComicFiles {
 
     override fun open(id: ComicId): PekResult<ComicFile> =
-        fileOf(id)?.let(opener::open) ?: PekResult.Failure(DataError.File.Unavailable)
+        (copies.open(id) ?: fileOf(id))?.let(opener::open) ?: PekResult.Failure(DataError.File.Unavailable)
 
-    override fun title(id: ComicId): String {
-        val name = askOtherApp { fileName(id) } ?: id.key.toUri().lastPathSegment.orEmpty()
-        return titleOf(name)
-    }
+    override fun title(id: ComicId): String = copies.title(id) ?: context.contentResolver.titleOf(id.key.toUri())
 
     private fun fileOf(id: ComicId): ParcelFileDescriptor? = askOtherApp {
         val uri = id.key.toUri()
@@ -33,8 +30,4 @@ internal class PhoneComicFiles @Inject constructor(
         if (uri.scheme != ContentResolver.SCHEME_CONTENT) return@askOtherApp null
         context.contentResolver.openFileDescriptor(uri, "r")
     }
-
-    private fun fileName(id: ComicId): String? =
-        context.contentResolver.query(id.key.toUri(), arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
-            ?.use { if (it.moveToFirst()) it.getString(0) else null }
 }

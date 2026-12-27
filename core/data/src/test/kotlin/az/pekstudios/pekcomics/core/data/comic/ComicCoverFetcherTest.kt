@@ -4,7 +4,6 @@ import android.content.Context
 import android.graphics.drawable.BitmapDrawable
 import androidx.test.core.app.ApplicationProvider
 import az.pekstudios.pekcomics.core.archive.ComicFile
-import az.pekstudios.pekcomics.core.archive.ComicFileOpener
 import az.pekstudios.pekcomics.core.data.di.ImageModule
 import az.pekstudios.pekcomics.core.domain.ComicPageException
 import az.pekstudios.pekcomics.core.model.ComicCover
@@ -35,7 +34,7 @@ class ComicCoverFetcherTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val fileApp = TestFileApp.start()
-    private val files = CountingFiles(PhoneComicFiles(context, ComicFileOpener(context)))
+    private val files = CountingFiles(phoneComicFiles(context))
     private val loader by lazy {
         ImageModule.provideImageLoader(
             context,

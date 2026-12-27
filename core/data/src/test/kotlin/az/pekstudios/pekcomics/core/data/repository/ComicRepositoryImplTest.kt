@@ -3,10 +3,9 @@ package az.pekstudios.pekcomics.core.data.repository
 import android.app.Application
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
-import az.pekstudios.pekcomics.core.archive.ComicFileOpener
 import az.pekstudios.pekcomics.core.data.comic.OpenComics
-import az.pekstudios.pekcomics.core.data.comic.PhoneComicFiles
 import az.pekstudios.pekcomics.core.data.comic.TestFileApp
+import az.pekstudios.pekcomics.core.data.comic.phoneComicFiles
 import az.pekstudios.pekcomics.core.model.Comic
 import az.pekstudios.pekcomics.core.model.ComicId
 import az.pekstudios.platform.common.DataError
@@ -28,7 +27,7 @@ class ComicRepositoryImplTest {
 
     private val fileApp = TestFileApp.start()
     private val context = ApplicationProvider.getApplicationContext<Application>()
-    private val files = PhoneComicFiles(context, ComicFileOpener(context))
+    private val files = phoneComicFiles(context)
     private val repository = ComicRepositoryImpl(OpenComics(files), files)
 
     @Test

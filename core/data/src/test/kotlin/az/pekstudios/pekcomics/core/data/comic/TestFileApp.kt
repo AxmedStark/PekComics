@@ -2,6 +2,7 @@ package az.pekstudios.pekcomics.core.data.comic
 
 import android.content.ContentProvider
 import android.content.ContentValues
+import android.content.Context
 import android.database.Cursor
 import android.database.MatrixCursor
 import android.graphics.Bitmap
@@ -9,6 +10,7 @@ import android.net.Uri
 import android.os.ParcelFileDescriptor
 import android.provider.OpenableColumns
 import androidx.test.core.app.ApplicationProvider
+import az.pekstudios.pekcomics.core.archive.ComicFileOpener
 import az.pekstudios.pekcomics.core.model.ComicId
 import org.robolectric.Robolectric
 import java.io.ByteArrayOutputStream
@@ -17,34 +19,48 @@ import java.io.FileNotFoundException
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 
+internal fun phoneComicFiles(context: Context): PhoneComicFiles {
+    val opener = ComicFileOpener(context)
+    return PhoneComicFiles(context, opener, ComicCopies(context, opener))
+}
+
 /** Stands for the file app of the phone, which gives out the user's files. */
 internal class TestFileApp : ContentProvider() {
 
     var fileName: String? = "Space Duck 01.cbz"
     var crash: RuntimeException? = null
+
+    /** Happens while another app asks for a file or its name. */
+    var onQuestion: () -> Unit = {}
     private val files = mutableMapOf<String, File>()
 
     /** A comic with one picture for each of [pageWidths]. */
     fun addComic(name: String, vararg pageWidths: Int): ComicId {
-        val file = File.createTempFile(
-            "comic",
-            ".cbz",
-            ApplicationProvider.getApplicationContext<android.app.Application>().cacheDir,
-        )
-        ZipOutputStream(file.outputStream()).use { zip ->
+        val bytes = ByteArrayOutputStream()
+        ZipOutputStream(bytes).use { zip ->
             pageWidths.forEachIndexed { index, width ->
                 zip.putNextEntry(ZipEntry("$index.png"))
                 zip.write(pictureOf(width))
             }
         }
-        files[name] = file
+        return addFile(name, bytes.toByteArray())
+    }
+
+    fun addFile(name: String, bytes: ByteArray): ComicId {
+        val cacheDir = ApplicationProvider.getApplicationContext<android.app.Application>().cacheDir
+        files[name] = File.createTempFile("comic", ".cbz", cacheDir).apply { writeBytes(bytes) }
         return idOf(name)
+    }
+
+    fun removeFile(name: String) {
+        files.remove(name)
     }
 
     fun idOf(name: String) = ComicId("content://$AUTHORITY/$name")
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         crash?.let { throw it }
+        onQuestion()
         val file = files[uri.lastPathSegment] ?: throw FileNotFoundException()
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     }
@@ -57,6 +73,7 @@ internal class TestFileApp : ContentProvider() {
         sortOrder: String?,
     ): Cursor? {
         crash?.let { throw it }
+        onQuestion()
         val name = fileName ?: return null
         return MatrixCursor(arrayOf(OpenableColumns.DISPLAY_NAME)).apply { addRow(arrayOf(name)) }
     }
