@@ -1,6 +1,8 @@
 package az.pekstudios.pekcomics.core.archive
 
 import az.pekstudios.platform.common.DataError
+import az.pekstudios.platform.files.FileProblem
+import az.pekstudios.platform.files.NaturalOrder
 
 /** One file inside an archive, as the archive describes it. Nothing of it is certain. */
 internal interface PackedFile {

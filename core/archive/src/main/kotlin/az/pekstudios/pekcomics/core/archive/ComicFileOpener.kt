@@ -8,6 +8,8 @@ import az.pekstudios.pekcomics.core.archive.rar.CbrFile
 import az.pekstudios.platform.common.PekResult
 import az.pekstudios.platform.common.flatMap
 import az.pekstudios.platform.common.onFailure
+import az.pekstudios.platform.files.readFully
+import az.pekstudios.platform.files.readingFile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.Closeable
 import java.io.FileInputStream

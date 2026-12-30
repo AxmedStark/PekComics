@@ -3,9 +3,9 @@ package az.pekstudios.pekcomics.core.archive.process
 import android.os.Handler
 import android.os.Looper
 import android.os.ParcelFileDescriptor
-import az.pekstudios.pekcomics.core.archive.readingFile
 import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.common.PekResult
+import az.pekstudios.platform.files.readingFile
 import java.io.Closeable
 import java.io.DataOutputStream
 

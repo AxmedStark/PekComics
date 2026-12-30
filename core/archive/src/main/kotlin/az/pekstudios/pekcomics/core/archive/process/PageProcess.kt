@@ -8,8 +8,8 @@ import android.content.ServiceConnection
 import android.os.IBinder
 import android.os.ParcelFileDescriptor
 import android.os.RemoteException
-import az.pekstudios.pekcomics.core.archive.FileProblem
 import az.pekstudios.platform.common.DataError
+import az.pekstudios.platform.files.FileProblem
 import java.io.Closeable
 import java.io.DataInputStream
 import java.io.EOFException

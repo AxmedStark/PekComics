@@ -5,6 +5,10 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.22] - 2026-12-31
+### Changed
+- **Shared code for files:** the safe reader of zips, the errors of files and the order of pages move to `pek-platform`, because PekBooks needs them too. Comics open as before.
+
 ## [0.1.20] - 2026-12-27
 ### Changed
 - **License:** all rights reserved from this version on. The code is public to read, but nobody may reuse it. Versions up to 0.1.19 stay under the Apache License 2.0.

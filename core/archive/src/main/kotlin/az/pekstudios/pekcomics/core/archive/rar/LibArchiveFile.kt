@@ -4,8 +4,8 @@ import android.os.ParcelFileDescriptor
 import android.system.ErrnoException
 import android.system.Os
 import android.system.OsConstants
-import az.pekstudios.pekcomics.core.archive.FileProblem
 import az.pekstudios.platform.common.DataError
+import az.pekstudios.platform.files.FileProblem
 import me.zhanghai.android.libarchive.Archive
 import me.zhanghai.android.libarchive.ArchiveEntry
 import me.zhanghai.android.libarchive.ArchiveException

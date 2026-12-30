@@ -1,7 +1,7 @@
 package az.pekstudios.pekcomics.core.archive.rar
 
-import az.pekstudios.pekcomics.core.archive.FileProblem
 import az.pekstudios.platform.common.DataError
+import az.pekstudios.platform.files.FileProblem
 
 /** The library that reads RAR files works only on a real Android, so the tests on the computer use this one. */
 internal class FakeRarArchive(private val files: List<FakeRarFile>) : RarArchive {

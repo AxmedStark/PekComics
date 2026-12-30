@@ -3,8 +3,8 @@ package az.pekstudios.pekcomics.core.archive.pdf
 import android.graphics.Bitmap
 import android.graphics.pdf.PdfRenderer
 import android.os.ParcelFileDescriptor
-import az.pekstudios.pekcomics.core.archive.FileProblem
 import az.pekstudios.platform.common.DataError
+import az.pekstudios.platform.files.FileProblem
 import java.io.IOException
 
 /** A PDF file, read by Android itself. Use it only inside [PdfService]. */
