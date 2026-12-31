@@ -19,6 +19,12 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import java.io.IOException
+import java.net.InetSocketAddress
+import java.net.Proxy
+import java.net.ProxySelector
+import java.net.SocketAddress
+import java.net.URI
 
 /** With the real application and manifest, so it also covers Hilt and the theme. */
 @RunWith(RobolectricTestRunner::class)
@@ -72,6 +78,24 @@ class MainActivityTest {
         compose.onNodeWithText("My comics").assertIsDisplayed()
     }
 
+    /** The test must not ask the real site, so there is no internet. */
+    @Test
+    fun `the free comics open from the comics, and lead back`() {
+        val proxies = ProxySelector.getDefault()
+        ProxySelector.setDefault(NoInternet)
+        try {
+            compose.waitUntil { compose.onNodeWithText("Free comics").isShown() }
+            compose.onNodeWithText("Free comics").performClick()
+            compose.waitUntil(timeoutMillis = 10_000) { compose.onNodeWithText("Retry").isShown() }
+
+            compose.onNodeWithContentDescription("Back").performClick()
+
+            compose.onNodeWithText("My comics").assertIsDisplayed()
+        } finally {
+            ProxySelector.setDefault(proxies)
+        }
+    }
+
     /** Samsung phones can stop drawing for good when an app is opened about four seconds after it was left. */
     @Test
     fun `a window that gets the focus asks for a new frame`() {
@@ -98,6 +122,15 @@ class MainActivityTest {
     }
 
     private fun SemanticsNodeInteraction.isShown() = runCatching { assertIsDisplayed() }.isSuccess
+
+    /** Nothing listens there. */
+    private object NoInternet : ProxySelector() {
+        private val nowhere = Proxy(Proxy.Type.HTTP, InetSocketAddress.createUnresolved("127.0.0.1", 9))
+
+        override fun select(uri: URI) = listOf(nowhere)
+
+        override fun connectFailed(uri: URI, address: SocketAddress, e: IOException) = Unit
+    }
 
     private companion object {
         val COMIC =

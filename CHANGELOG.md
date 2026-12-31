@@ -9,6 +9,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 - **Shared code for files:** the safe reader of zips, the errors of files and the order of pages move to `pek-platform`, because PekBooks needs them too. Comics open as before.
 
+## [0.1.23] - 2026-12-31
+### Added
+- **Free Comics:** "My comics" has a way to Pepper&Carrot by David Revoy (CC BY 4.0). Choose a language and an episode: the app downloads it, opens it in the reader and keeps it, to read without the internet.
+### Changed
+- **Removing:** the question before a copy is removed fits downloaded comics too.
+
 ## [0.1.22] - 2026-12-31
 ### Added
 - **Free Comics, First Part:** the app can download episodes of Pepper&Carrot by David Revoy (CC BY 4.0) and keep them with the other comics, to read without the internet. The screen for it comes next.

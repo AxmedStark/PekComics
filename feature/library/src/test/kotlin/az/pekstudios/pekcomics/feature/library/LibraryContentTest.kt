@@ -36,8 +36,9 @@ class LibraryContentTest {
         compose.onNodeWithText("choose the folder", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Open a comic").performClick()
         compose.onNodeWithText("Choose a folder").performClick()
+        compose.onNodeWithText("Free comics").performClick()
 
-        assertThat(events).containsExactly("open", "choose").inOrder()
+        assertThat(events).containsExactly("open", "choose", "free").inOrder()
     }
 
     @Test
@@ -47,6 +48,15 @@ class LibraryContentTest {
         compose.onNodeWithContentDescription("Open a comic").performClick()
 
         assertThat(events).containsExactly("open")
+    }
+
+    @Test
+    fun `free comics can be found next to a folder`() {
+        show(DUCK)
+
+        compose.onNodeWithContentDescription("Free comics").performClick()
+
+        assertThat(events).containsExactly("free")
     }
 
     /** The other buttons are below all the copies. */
@@ -176,7 +186,7 @@ class LibraryContentTest {
         assertThat(events).isEmpty()
 
         compose.onNodeWithContentDescription("Remove Frog").performClick()
-        compose.onNodeWithText("The original file stays", substring = true).assertIsDisplayed()
+        compose.onNodeWithText("The original stays", substring = true).assertIsDisplayed()
         compose.onNodeWithText("Remove").performClick()
 
         assertThat(events).containsExactly("remove frog")
@@ -199,6 +209,7 @@ class LibraryContentTest {
                 uiState = uiState,
                 onOpenFile = { events += "open" },
                 onChooseFolder = { events += "choose" },
+                onFreeComics = { events += "free" },
                 onRefresh = { events += "refresh" },
                 onRetry = { events += "retry" },
                 onComicClick = { events += it.key },

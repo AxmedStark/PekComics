@@ -62,6 +62,15 @@ class FreeComicRepositoryImplTest {
             .isEqualTo(PekResult.Success(listOf(FreeLanguage("en", "en"), FreeLanguage("xx", "xx"))))
     }
 
+    /** Some languages are written with signs of a font that only the site has. */
+    @Test
+    fun `a name that a phone can't show is replaced by the code`() = runTest {
+        api.episodes += EpisodeDto(FLIGHT, 4, listOf("jz"))
+        api.languages["jz"] = LanguageDto(String(Character.toChars(0xE2361)))
+
+        assertThat(comics.languages()).isEqualTo(PekResult.Success(listOf(FreeLanguage("jz", "jz"))))
+    }
+
     @Test
     fun `the episodes of a language have their titles in it`() = runTest {
         api.episodes += listOf(EpisodeDto(FLIGHT, 4, listOf("en", "ru")), EpisodeDto(PICNIC, 9, listOf("en")))
