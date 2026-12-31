@@ -16,12 +16,41 @@ concurrency:
   group: pr-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
-# main is protected by the names of both jobs.
 jobs:
   detekt:
     name: detekt
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    permissions:
+      contents: read
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: true
+
+      - name: Release and QA script tests
+        run: |
+          bash .github/scripts/check-release.test.sh
+          bash .github/scripts/qa-notes.test.sh
+          bash .github/scripts/tag-build.test.sh
+
+      - name: Set up the build
+        uses: ./pek-platform/.github/actions/setup-build
+
+      - name: Code format and detekt
+        run: ./gradlew --continue spotlessCheck detekt
+
+  # The three jobs below run at the same time. They only have to compile, pass
+  # tests and survive R8, so they get no secrets. That also lets Dependabot and
+  # fork PRs pass, which cannot read them.
+  tests:
+    name: Unit tests and coverage
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      checks: write
 
     steps:
       - uses: actions/checkout@v7.0.1
@@ -31,11 +60,35 @@ jobs:
       - name: Set up the build
         uses: ./pek-platform/.github/actions/setup-build
 
-      - name: Code format and detekt
-        run: ./gradlew --continue spotlessCheck detekt
+      # The coverage check fails under the minimum set in gradle.properties.
+      - name: Unit tests and coverage
+        id: unit_tests
+        run: ./gradlew test :koverVerifyCoverage
 
-  build:
-    name: Build, test and lint
+      - name: Show the coverage on the run's summary page
+        run: ./gradlew -q :koverLogCoverage | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Publish test report
+        uses: mikepenz/action-junit-report@v6.7.1
+        if: ${{ !cancelled() && (steps.unit_tests.outcome == 'success' || steps.unit_tests.outcome == 'failure') }}
+        with:
+          report_paths: '**/build/test-results/test*/TEST-*.xml'
+          check_name: Unit test results
+
+      - name: Upload reports
+        uses: actions/upload-artifact@v7.0.2
+        if: failure()
+        with:
+          name: test-reports
+          if-no-files-found: ignore
+          path: |
+            **/build/reports/
+            **/build/test-results/
+            **/build/outputs/roborazzi/
+          retention-days: 7
+
+  debug:
+    name: Debug build and lint
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -47,22 +100,47 @@ jobs:
       - name: Set up the build
         uses: ./pek-platform/.github/actions/setup-build
 
-      # The coverage check fails under the minimum set in gradle.properties. The
-      # release build is here because R8 can break what works in the debug build.
-      - name: Build, test and lint
-        run: ./gradlew --continue assembleDevDebug lintDevDebug assembleProdRelease test :koverVerifyCoverage
-
-      - name: Show the coverage on the run's summary page
-        run: ./gradlew -q :koverLogCoverage | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Assemble devDebug and lint
+        run: ./gradlew --continue assembleDevDebug lintDevDebug
 
       - name: Upload reports
         uses: actions/upload-artifact@v7.0.2
         if: failure()
         with:
-          name: reports
+          name: lint-reports
           if-no-files-found: ignore
-          path: |
-            **/build/reports/
-            **/build/test-results/
-            **/build/outputs/roborazzi/
+          path: '**/build/reports/'
           retention-days: 7
+
+  release:
+    name: Release build with R8
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: true
+
+      - name: Set up the build
+        uses: ./pek-platform/.github/actions/setup-build
+
+      # R8 can break what works in the debug build.
+      - name: Assemble prodRelease
+        run: ./gradlew assembleProdRelease
+
+  # main is protected by this name, so it stands for the three jobs above.
+  build:
+    name: Build, test and lint
+    needs: [tests, debug, release]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+
+    steps:
+      # A skipped or cancelled job would otherwise count as passed.
+      - name: All three jobs passed
+        run: test "$RESULTS" = "success success success"
+        env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
