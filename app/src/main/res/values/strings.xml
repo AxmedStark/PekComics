@@ -1,3 +1,4 @@
 <resources>
     <string name="app_name">PekComics</string>
+    <string name="tab_comics">Comics</string>
 </resources>
