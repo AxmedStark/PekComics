@@ -5,6 +5,10 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.26] - 2026-12-31
+### Added
+- **Search, Only in the Dev App:** a second tab finds comics and manga by title or publisher. It shows made-up comics until there is a server, so the app for Google Play has neither the tab nor its code.
+
 ## [0.1.25] - 2026-12-31
 ### Changed
 - **Shared Code:** pek-platform 1.0.14, which has the sign-in with Google and the notifications. The app does not use them yet, so nothing changes for the user.
