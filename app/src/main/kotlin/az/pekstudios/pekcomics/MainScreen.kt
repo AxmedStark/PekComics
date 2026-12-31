@@ -23,14 +23,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 
-/** [library] and the [seriesTabs]. Without those there is nothing to choose, so there is no bar either. */
+/** [library] and the [others]. Without those there is nothing to choose, so there is no bar either. */
 @Composable
-internal fun MainScreen(library: @Composable () -> Unit) {
-    if (seriesTabs.isEmpty()) {
+internal fun MainScreen(others: List<AppTab>, library: @Composable () -> Unit) {
+    if (others.isEmpty()) {
         library()
         return
     }
-    val tabs = listOf(AppTab(R.string.tab_comics, Icons.AutoMirrored.Filled.LibraryBooks, library)) + seriesTabs
+    val tabs = listOf(AppTab(R.string.tab_comics, Icons.AutoMirrored.Filled.LibraryBooks, library)) + others
     var selected by rememberSaveable { mutableIntStateOf(0) }
     // Keeps how far each tab was scrolled.
     val savedTabs = rememberSaveableStateHolder()

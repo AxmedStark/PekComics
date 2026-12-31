@@ -2,8 +2,10 @@ package az.pekstudios.pekcomics.feature.search
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import az.pekstudios.pekcomics.core.domain.repository.FollowRepository
 import az.pekstudios.pekcomics.core.domain.repository.SeriesRepository
 import az.pekstudios.pekcomics.core.model.Series
+import az.pekstudios.pekcomics.core.model.SeriesId
 import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.common.PekResult
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -36,10 +38,19 @@ sealed interface SearchUiState {
 
 @OptIn(FlowPreview::class, ExperimentalCoroutinesApi::class)
 @HiltViewModel
-class SearchViewModel @Inject constructor(private val repository: SeriesRepository) : ViewModel() {
+class SearchViewModel @Inject constructor(
+    private val repository: SeriesRepository,
+    followRepository: FollowRepository,
+) : ViewModel() {
 
     private val _query = MutableStateFlow("")
     val query: StateFlow<String> = _query.asStateFlow()
+
+    val followed: StateFlow<Set<SeriesId>> = followRepository.followed.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+        initialValue = emptySet(),
+    )
 
     private val retries = MutableStateFlow(0)
 

@@ -1,13 +1,17 @@
 package az.pekstudios.pekcomics.core.samples
 
+import az.pekstudios.pekcomics.core.model.SeriesId
+import az.pekstudios.platform.common.DataError
+import az.pekstudios.platform.common.PekResult
 import az.pekstudios.platform.common.getOrNull
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import java.time.LocalDate
 
 class SampleSeriesRepositoryTest {
 
-    private val repository = SampleSeriesRepository()
+    private val repository = SampleSeriesRepository { TODAY }
 
     @Test
     fun `finds a series by any part of its title`() = runTest {
@@ -35,5 +39,32 @@ class SampleSeriesRepositoryTest {
         series.forEach { assertThat(it.publisher).startsWith("Sample") }
     }
 
+    @Test
+    fun `every series can be opened`() = runTest {
+        repository.search("sample").getOrNull().orEmpty().forEach { series ->
+            val details = repository.details(series.id).getOrNull()
+
+            assertThat(details?.series).isEqualTo(series)
+            assertThat(details?.out(TODAY)).isNotEmpty()
+        }
+    }
+
+    /** Or the list of what is coming would be empty some months after this was written. */
+    @Test
+    fun `there is always something coming`() = runTest {
+        val details = repository.details(SeriesId("sample-1")).getOrNull()
+
+        assertThat(details?.coming(TODAY)).isNotEmpty()
+    }
+
+    @Test
+    fun `an unknown series is not found`() = runTest {
+        assertThat(repository.details(SeriesId("zzz"))).isEqualTo(PekResult.Failure(DataError.NotFound))
+    }
+
     private suspend fun titles(query: String) = repository.search(query).getOrNull()?.map { it.title }
+
+    private companion object {
+        val TODAY: LocalDate = LocalDate.of(2040, 2, 29)
+    }
 }

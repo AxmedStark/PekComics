@@ -1,20 +1,53 @@
 package az.pekstudios.pekcomics
 
+import android.content.Context
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Search
+import androidx.navigation.NavController
+import androidx.navigation.NavGraphBuilder
+import androidx.navigation.compose.composable
+import androidx.navigation.toRoute
+import az.pekstudios.pekcomics.core.domain.repository.FollowRepository
 import az.pekstudios.pekcomics.core.domain.repository.SeriesRepository
+import az.pekstudios.pekcomics.core.model.SeriesId
+import az.pekstudios.pekcomics.core.samples.SampleFollowRepository
 import az.pekstudios.pekcomics.core.samples.SampleSeriesRepository
 import az.pekstudios.pekcomics.feature.search.SearchScreen
+import az.pekstudios.pekcomics.feature.series.SeriesScreen
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import kotlinx.serialization.Serializable
+import java.io.File
 import javax.inject.Singleton
 
+/** Holds the id as text, because the navigation library can only save simple values. */
+@Serializable
+internal data class SeriesRoute(val seriesKey: String)
+
 /** The tabs that need a server. Until there is one, the dev app fills them with made-up comics. */
-internal val seriesTabs = listOf(
-    AppTab(R.string.tab_search, Icons.Default.Search) { SearchScreen() },
+internal fun seriesTabs(navController: NavController) = listOf(
+    AppTab(R.string.tab_search, Icons.Default.Search) { SearchScreen(onSeriesClick = navController::openSeries) },
 )
+
+/** The screens that such a tab leads to. */
+internal fun NavGraphBuilder.seriesScreens(navController: NavController) {
+    composable<SeriesRoute> { backStackEntry ->
+        SeriesScreen(
+            seriesId = SeriesId(backStackEntry.toRoute<SeriesRoute>().seriesKey),
+            onBackClick = { navController.popBackStack<SeriesRoute>(inclusive = true) },
+        )
+    }
+}
+
+/** A second quick tap does not open it twice. */
+private fun NavController.openSeries(id: SeriesId) {
+    navigate(SeriesRoute(id.key)) {
+        launchSingleTop = true
+    }
+}
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -23,4 +56,9 @@ internal object SamplesModule {
     @Provides
     @Singleton
     fun provideSeriesRepository(): SeriesRepository = SampleSeriesRepository()
+
+    @Provides
+    @Singleton
+    fun provideFollowRepository(@ApplicationContext context: Context): FollowRepository =
+        SampleFollowRepository(File(context.filesDir, "followed_samples"))
 }

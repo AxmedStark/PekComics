@@ -3,6 +3,7 @@ package az.pekstudios.pekcomics.feature.search
 import app.cash.turbine.test
 import az.pekstudios.pekcomics.core.model.Series
 import az.pekstudios.pekcomics.core.model.SeriesId
+import az.pekstudios.pekcomics.core.testing.repository.FakeFollowRepository
 import az.pekstudios.pekcomics.core.testing.repository.FakeSeriesRepository
 import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.common.PekResult
@@ -23,7 +24,8 @@ class SearchViewModelTest {
     val mainDispatcherRule = MainDispatcherRule(StandardTestDispatcher())
 
     private val repository = FakeSeriesRepository()
-    private val viewModel by lazy { SearchViewModel(repository) }
+    private val follows = FakeFollowRepository()
+    private val viewModel by lazy { SearchViewModel(repository, follows) }
 
     @Test
     fun `a query shorter than three characters is not sent`() = runTest {
@@ -97,6 +99,17 @@ class SearchViewModelTest {
             assertThat(awaitItem()).isEqualTo(SearchUiState.Loading)
             assertThat(awaitItem()).isEqualTo(SearchUiState.Success(listOf(DUCK)))
             assertThat(repository.queries).containsExactly("duck", "duck")
+        }
+    }
+
+    @Test
+    fun `knows which series are followed`() = runTest {
+        viewModel.followed.test {
+            assertThat(awaitItem()).isEmpty()
+
+            follows.setFollowed(DUCK.id, isFollowed = true)
+
+            assertThat(awaitItem()).containsExactly(DUCK.id)
         }
     }
 

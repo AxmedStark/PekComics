@@ -1,8 +1,10 @@
 package az.pekstudios.pekcomics
 
+import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -49,11 +51,27 @@ class TabsTest {
         compose.onNodeWithText("My comics").assertIsDisplayed()
     }
 
+    @Test
+    fun `a found series can be followed, and the search shows it`() {
+        search("space duck")
+
+        compose.onNodeWithText("Space Duck: The Moon Years").performClick()
+        waitFor { compose.onNodeWithText("Follow") }
+        compose.onNodeWithText("Follow").performClick()
+        waitFor { compose.onNodeWithText("Unfollow") }
+        compose.onNodeWithContentDescription("Back").performClick()
+
+        waitFor { compose.onNodeWithContentDescription("Followed") }
+        compose.onNodeWithText("Space Duck: The Moon Years").assertIsDisplayed()
+    }
+
+    private fun waitFor(node: () -> SemanticsNodeInteraction) = compose.waitUntil(timeoutMillis = 5_000) {
+        runCatching { node().assertIsDisplayed() }.isSuccess
+    }
+
     private fun search(query: String) {
         compose.onNodeWithText("Search").performClick()
         compose.onNode(hasSetTextAction()).performTextInput(query)
-        compose.waitUntil(timeoutMillis = 5_000) {
-            runCatching { compose.onNodeWithText("Space Duck: The Moon Years").assertIsDisplayed() }.isSuccess
-        }
+        waitFor { compose.onNodeWithText("Space Duck: The Moon Years") }
     }
 }

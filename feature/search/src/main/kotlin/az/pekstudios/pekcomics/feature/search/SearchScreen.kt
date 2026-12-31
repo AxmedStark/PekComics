@@ -32,19 +32,29 @@ private val SERIES_WIDTH = 320.dp
 
 /** Finds comics and manga of all publishers. */
 @Composable
-fun SearchScreen(viewModel: SearchViewModel = hiltViewModel()) {
+fun SearchScreen(onSeriesClick: (SeriesId) -> Unit, viewModel: SearchViewModel = hiltViewModel()) {
     val query by viewModel.query.collectAsStateWithLifecycle()
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val followed by viewModel.followed.collectAsStateWithLifecycle()
 
-    SearchContent(query, uiState, onQueryChange = viewModel::onQueryChange, onRetry = viewModel::retry)
+    SearchContent(
+        query = query,
+        uiState = uiState,
+        followed = followed,
+        onQueryChange = viewModel::onQueryChange,
+        onRetry = viewModel::retry,
+        onSeriesClick = onSeriesClick,
+    )
 }
 
 @Composable
 internal fun SearchContent(
     query: String,
     uiState: SearchUiState,
+    followed: Set<SeriesId>,
     onQueryChange: (String) -> Unit,
     onRetry: () -> Unit,
+    onSeriesClick: (SeriesId) -> Unit,
 ) {
     // Or the keyboard would lie over the last results.
     Column(modifier = Modifier.fillMaxSize().imePadding()) {
@@ -55,21 +65,24 @@ internal fun SearchContent(
             SearchUiState.Loading -> PekLoadingView()
             is SearchUiState.Empty -> PekEmptyView(stringResource(R.string.search_empty, uiState.query))
             is SearchUiState.Error -> PekErrorView(uiState.error, onRetry = onRetry)
-            is SearchUiState.Success -> Results(uiState.series)
+            is SearchUiState.Success -> Results(uiState.series, followed, onSeriesClick)
         }
     }
 }
 
 @Composable
-private fun Results(series: List<Series>) = LazyVerticalGrid(
-    columns = GridCells.Adaptive(SERIES_WIDTH),
-    modifier = Modifier.fillMaxSize(),
-    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
-    horizontalArrangement = Arrangement.spacedBy(12.dp),
-    verticalArrangement = Arrangement.spacedBy(12.dp),
-) {
-    items(series, key = { it.id.key }) { SeriesCard(it) }
-}
+private fun Results(series: List<Series>, followed: Set<SeriesId>, onSeriesClick: (SeriesId) -> Unit) =
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(SERIES_WIDTH),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        items(series, key = { it.id.key }) {
+            SeriesCard(it, isFollowed = it.id in followed, onClick = { onSeriesClick(it.id) })
+        }
+    }
 
 @Preview
 @Composable
@@ -78,15 +91,17 @@ internal fun SearchPreview() = PekTheme {
         Series(SeriesId("1"), "Space Duck", publisher = "Sample Comics", startYear = 2019),
         Series(SeriesId("2"), "Space Duck: The Moon Years", publisher = "Sample Comics", startYear = 2024),
     )
-    Surface { SearchContent("space duck", SearchUiState.Success(series), {}, {}) }
+    Surface { SearchContent("space duck", SearchUiState.Success(series), followed = setOf(SeriesId("1")), {}, {}, {}) }
 }
 
 @Preview
 @Composable
-internal fun SearchStartPreview() = PekTheme { Surface { SearchContent("", SearchUiState.Idle, {}, {}) } }
+internal fun SearchStartPreview() = PekTheme {
+    Surface { SearchContent("", SearchUiState.Idle, emptySet(), {}, {}, {}) }
+}
 
 @Preview
 @Composable
 internal fun SearchErrorPreview() = PekTheme {
-    Surface { SearchContent("space duck", SearchUiState.Error(DataError.Network), {}, {}) }
+    Surface { SearchContent("space duck", SearchUiState.Error(DataError.Network), emptySet(), {}, {}, {}) }
 }

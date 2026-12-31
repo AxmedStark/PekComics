@@ -1,12 +1,16 @@
 package az.pekstudios.pekcomics.core.samples
 
 import az.pekstudios.pekcomics.core.domain.repository.SeriesRepository
+import az.pekstudios.pekcomics.core.model.Issue
 import az.pekstudios.pekcomics.core.model.Series
+import az.pekstudios.pekcomics.core.model.SeriesDetails
 import az.pekstudios.pekcomics.core.model.SeriesId
+import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.common.PekResult
+import java.time.LocalDate
 
 /** Made-up comics, to try the screens before there is a server. Only the dev app has them. */
-class SampleSeriesRepository : SeriesRepository {
+class SampleSeriesRepository(private val today: () -> LocalDate = LocalDate::now) : SeriesRepository {
 
     override suspend fun search(query: String): PekResult<List<Series>> {
         val words = query.lowercase().split(' ').filter { it.isNotEmpty() }
@@ -16,7 +20,25 @@ class SampleSeriesRepository : SeriesRepository {
             },
         )
     }
+
+    override suspend fun details(id: SeriesId): PekResult<SeriesDetails> {
+        val series = sampleSeries.find { it.id == id } ?: return PekResult.Failure(DataError.NotFound)
+        return PekResult.Success(SeriesDetails(series, about = ABOUT, issues = issues(series)))
+    }
+
+    /** One a month around [today], so that there is always something out and something coming. */
+    private fun issues(series: Series): List<Issue> {
+        // Not all on the same day.
+        val next = today().plusDays(1L + sampleSeries.indexOf(series) * 3)
+        val dated = (1..ISSUES).map { Issue("$it", releaseDate = next.minusMonths((ISSUES - 1L) - it)) }
+        return dated + Issue("${ISSUES + 1}")
+    }
 }
+
+/** The last two of them are not out yet. */
+private const val ISSUES = 12
+
+private const val ABOUT = "This comic is made up. It is only here to try the app."
 
 private const val COMICS = "Sample Comics"
 private const val MANGA = "Sample Manga"
