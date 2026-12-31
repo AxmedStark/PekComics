@@ -18,15 +18,16 @@ import az.pekstudios.pekcomics.core.model.SeriesId
 import az.pekstudios.platform.ui.component.PekCard
 import az.pekstudios.platform.ui.component.PreviewScreen
 
-/** One series in a list, with its publisher and first year if they are known. */
+/** One series in a list, with its publisher and first year if they are known, or with a [note] in their place. */
 @Composable
 fun SeriesCard(
     series: Series,
     modifier: Modifier = Modifier,
+    note: String? = null,
     isFollowed: Boolean = false,
     onClick: (() -> Unit)? = null,
 ) {
-    val about = listOfNotNull(series.publisher, series.startYear?.toString()).joinToString(" · ")
+    val about = note ?: listOfNotNull(series.publisher, series.startYear?.toString()).joinToString(" · ")
 
     PekCard(modifier = modifier, onClick = onClick) {
         SeriesCover(series.title, series.cover, modifier = Modifier.size(60.dp, 90.dp))

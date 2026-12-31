@@ -23,6 +23,7 @@ dependencies {
 
     // Search shows made-up comics until there is a server, so only testers get it.
     "devImplementation"(projects.core.samples)
+    "devImplementation"(projects.feature.following)
     "devImplementation"(projects.feature.search)
     "devImplementation"(projects.feature.series)
 

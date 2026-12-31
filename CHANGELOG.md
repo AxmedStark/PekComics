@@ -5,6 +5,10 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.28] - 2026-12-31
+### Added
+- **Following, Only in the Dev App:** A third tab shows the coming issues of all followed series, the next one first, and a list of these series. If some of them can't be loaded, the rest is still shown.
+
 ## [0.1.27] - 2026-12-31
 ### Added
 - **Page of a Series, Only in the Dev App:** A tap on a found comic opens its page: what it is about, which issues are coming and which are out, with their dates.

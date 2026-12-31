@@ -2,6 +2,7 @@ package az.pekstudios.pekcomics
 
 import android.content.Context
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bookmarks
 import androidx.compose.material.icons.filled.Search
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -12,6 +13,7 @@ import az.pekstudios.pekcomics.core.domain.repository.SeriesRepository
 import az.pekstudios.pekcomics.core.model.SeriesId
 import az.pekstudios.pekcomics.core.samples.SampleFollowRepository
 import az.pekstudios.pekcomics.core.samples.SampleSeriesRepository
+import az.pekstudios.pekcomics.feature.following.FollowingScreen
 import az.pekstudios.pekcomics.feature.search.SearchScreen
 import az.pekstudios.pekcomics.feature.series.SeriesScreen
 import dagger.Module
@@ -30,6 +32,9 @@ internal data class SeriesRoute(val seriesKey: String)
 /** The tabs that need a server. Until there is one, the dev app fills them with made-up comics. */
 internal fun seriesTabs(navController: NavController) = listOf(
     AppTab(R.string.tab_search, Icons.Default.Search) { SearchScreen(onSeriesClick = navController::openSeries) },
+    AppTab(R.string.tab_following, Icons.Default.Bookmarks) {
+        FollowingScreen(onSeriesClick = navController::openSeries)
+    },
 )
 
 /** The screens that such a tab leads to. */

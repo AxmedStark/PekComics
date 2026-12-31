@@ -61,6 +61,15 @@ class SeriesCardTest {
     }
 
     @Test
+    fun `a note takes the place of the publisher`() {
+        val series = Series(SeriesId("1"), "Space Duck", publisher = "Sample Comics")
+        compose.setContent { PekTheme { SeriesCard(series, note = "#4") } }
+
+        compose.onNodeWithText("#4").assertIsDisplayed()
+        compose.onNodeWithText("Sample Comics").assertDoesNotExist()
+    }
+
+    @Test
     fun `it can be tapped`() {
         var clicks = 0
         compose.setContent { PekTheme { SeriesCard(Series(SeriesId("1"), "Space Duck"), onClick = { clicks++ }) } }

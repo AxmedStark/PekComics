@@ -13,6 +13,10 @@ class FakeSeriesRepository : SeriesRepository {
     var found: PekResult<List<Series>> = PekResult.Success(emptyList())
     val queries = mutableListOf<String>()
 
+    /** What the series of these ids have. */
+    val all = mutableMapOf<SeriesId, SeriesDetails>()
+
+    /** For every other id. */
     var details: PekResult<SeriesDetails> = PekResult.Failure(DataError.NotFound)
 
     override suspend fun search(query: String): PekResult<List<Series>> {
@@ -20,5 +24,6 @@ class FakeSeriesRepository : SeriesRepository {
         return found
     }
 
-    override suspend fun details(id: SeriesId): PekResult<SeriesDetails> = details
+    override suspend fun details(id: SeriesId): PekResult<SeriesDetails> =
+        all[id]?.let { PekResult.Success(it) } ?: details
 }
