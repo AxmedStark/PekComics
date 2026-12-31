@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.outlined.AutoStories
 import androidx.compose.material.icons.outlined.FileOpen
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -47,6 +48,7 @@ private val ANY_FILE = arrayOf("*/*")
 fun LibraryScreen(
     onComicClick: (ComicId) -> Unit,
     onFileChosen: (String) -> Unit,
+    onFreeComics: () -> Unit,
     viewModel: LibraryViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
@@ -62,6 +64,7 @@ fun LibraryScreen(
         uiState = uiState,
         onOpenFile = { filePicker.launch(ANY_FILE) },
         onChooseFolder = { folderPicker.launch(null) },
+        onFreeComics = onFreeComics,
         onRefresh = viewModel::refresh,
         onRetry = viewModel::retry,
         onComicClick = onComicClick,
@@ -76,6 +79,7 @@ internal fun LibraryContent(
     uiState: LibraryUiState,
     onOpenFile: () -> Unit,
     onChooseFolder: () -> Unit,
+    onFreeComics: () -> Unit,
     onRefresh: () -> Unit,
     onRetry: () -> Unit,
     onComicClick: (ComicId) -> Unit,
@@ -102,6 +106,7 @@ internal fun LibraryContent(
             LibraryBar(
                 onOpenFile = onOpenFile.takeIf { uiState.hasFolder || uiState.copies.isNotEmpty() },
                 onChooseFolder = onChooseFolder.takeIf { uiState.hasFolder },
+                onFreeComics = onFreeComics.takeIf { uiState.hasFolder || uiState.copies.isNotEmpty() },
             )
         },
         containerColor = MaterialTheme.colorScheme.background,
@@ -119,7 +124,12 @@ internal fun LibraryContent(
 
             uiState.isLoading -> PekLoadingView(modifier = Modifier.padding(padding))
 
-            else -> NoFolder(onOpenFile, onChooseFolder, modifier = Modifier.fillMaxSize().padding(padding))
+            else -> NoFolder(
+                onOpenFile = onOpenFile,
+                onChooseFolder = onChooseFolder,
+                modifier = Modifier.fillMaxSize().padding(padding),
+                onFreeComics = onFreeComics,
+            )
         }
     }
 
@@ -132,10 +142,15 @@ internal fun LibraryContent(
 /** Without a function there is no button for it: then it is below, with a text. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun LibraryBar(onOpenFile: (() -> Unit)?, onChooseFolder: (() -> Unit)?) {
+private fun LibraryBar(onOpenFile: (() -> Unit)?, onChooseFolder: (() -> Unit)?, onFreeComics: (() -> Unit)?) {
     TopAppBar(
         title = { Text(stringResource(R.string.my_comics)) },
         actions = {
+            if (onFreeComics != null) {
+                IconButton(onClick = onFreeComics) {
+                    Icon(Icons.Outlined.AutoStories, contentDescription = stringResource(R.string.free_comics))
+                }
+            }
             if (onOpenFile != null) {
                 IconButton(onClick = onOpenFile) {
                     Icon(Icons.Outlined.FileOpen, contentDescription = stringResource(R.string.open_comic))
@@ -152,7 +167,12 @@ private fun LibraryBar(onOpenFile: (() -> Unit)?, onChooseFolder: (() -> Unit)?)
 }
 
 @Composable
-internal fun NoFolder(onOpenFile: () -> Unit, onChooseFolder: () -> Unit, modifier: Modifier = Modifier) {
+internal fun NoFolder(
+    onOpenFile: () -> Unit,
+    onChooseFolder: () -> Unit,
+    modifier: Modifier = Modifier,
+    onFreeComics: (() -> Unit)? = null,
+) {
     Column(
         modifier = modifier,
         verticalArrangement = Arrangement.spacedBy(12.dp),
@@ -161,6 +181,7 @@ internal fun NoFolder(onOpenFile: () -> Unit, onChooseFolder: () -> Unit, modifi
         PekEmptyView(stringResource(R.string.no_folder))
         PekButton(stringResource(R.string.open_comic), onClick = onOpenFile)
         PekOutlinedButton(stringResource(R.string.choose_folder), onClick = onChooseFolder)
+        if (onFreeComics != null) PekOutlinedButton(stringResource(R.string.free_comics), onClick = onFreeComics)
     }
 }
 
@@ -173,13 +194,13 @@ internal fun LibraryPreview() = PekTheme {
         LibraryItem(ComicId("3"), "Space Duck 03 and the very long way home"),
         LibraryItem(ComicId("4"), "Space Duck 04"),
     )
-    LibraryContent(LibraryUiState(comics, isLoading = false), {}, {}, {}, {}, {}, {}, {})
+    LibraryContent(LibraryUiState(comics, isLoading = false), {}, {}, {}, {}, {}, {}, {}, {})
 }
 
 @Preview
 @Composable
 internal fun NoFolderPreview() = PekTheme {
-    LibraryContent(LibraryUiState(isLoading = false), {}, {}, {}, {}, {}, {}, {})
+    LibraryContent(LibraryUiState(isLoading = false), {}, {}, {}, {}, {}, {}, {}, {})
 }
 
 @Preview
@@ -190,7 +211,7 @@ internal fun CopiesPreview() = PekTheme {
         LibraryItem(ComicId("6"), "Moon Frog 02"),
     )
     val comics = listOf(LibraryItem(ComicId("1"), "Space Duck 01", ReadingProgress(page = 23, pageCount = 24)))
-    LibraryContent(LibraryUiState(comics, copies, isLoading = false), {}, {}, {}, {}, {}, {}, {})
+    LibraryContent(LibraryUiState(comics, copies, isLoading = false), {}, {}, {}, {}, {}, {}, {}, {})
 }
 
 @Preview

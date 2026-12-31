@@ -57,7 +57,7 @@ internal class FreeComicRepositoryImpl @Inject constructor(
         usableEpisodes().flatMap { it.languages.orEmpty() }
             .distinct()
             .filter(LANGUAGE_CODE::matches)
-            .map { FreeLanguage(it, names[it]?.localName ?: it) }
+            .map { FreeLanguage(it, names[it]?.localName?.takeIf(::canBeShown) ?: it) }
             .sortedBy { it.name.lowercase(Locale.ROOT) }
     }
 
@@ -122,6 +122,11 @@ internal class FreeComicRepositoryImpl @Inject constructor(
             cover = "${PepperCarrotApi.BASE_URL}$name/low-res/$FILE$number.jpg",
         )
     }
+}
+
+/** False with signs that no font of a phone has, because they have no fixed meaning. */
+private fun canBeShown(text: String) = text.codePoints().noneMatch {
+    Character.getType(it) in listOf(Character.UNASSIGNED.toInt(), Character.PRIVATE_USE.toInt())
 }
 
 /** Not with a format: that writes the signs of the phone's language. */

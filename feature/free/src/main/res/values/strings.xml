@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Names of the comic, its author and its license: they stay the same in every language. -->
+    <string name="pepper_carrot" translatable="false">Pepper&amp;Carrot</string>
+    <string name="david_revoy" translatable="false">David Revoy</string>
+    <string name="cc_by" translatable="false">CC BY 4.0</string>
+    <string name="free_comic_by">A free comic by</string>
+    <string name="language">Language: %1$s</string>
+    <string name="get">Get</string>
+    <string name="get_episode">Get %1$s</string>
+    <string name="read">Read</string>
+    <string name="read_episode">Read %1$s</string>
+    <string name="pages_done">%1$d / %2$d</string>
+    <string name="no_episodes">There are no episodes in this language.</string>
+</resources>
