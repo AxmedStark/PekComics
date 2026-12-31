@@ -1,0 +1,180 @@
+name: Release
+
+on:
+  push:
+    tags: ['rel-*']
+  workflow_dispatch:
+    inputs:
+      track:
+        description: 'Play Store track'
+        required: true
+        default: internal
+        type: choice
+        options: [internal, alpha, beta, production]
+      rollout:
+        description: 'Production only: percent of users who get it first'
+        required: true
+        default: '10'
+      build:
+        description: 'Build number, higher than the last one of this version (not used on a rel- tag)'
+        required: false
+
+env:
+  GRADLE_OPTS: -Dorg.gradle.jvmargs=-Xmx4g -Dorg.gradle.daemon=false
+
+permissions:
+  contents: read
+
+jobs:
+  # Refuses the release before the build starts. The rules are in the script.
+  check:
+    name: Check the release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+      checks: read
+    outputs:
+      build: ${{ steps.check.outputs.build }}
+      status: ${{ steps.check.outputs.status }}
+      user_fraction: ${{ steps.check.outputs.user_fraction }}
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 0
+
+      - name: Check version, changelog, CI and approval rule
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TRACK: ${{ inputs.track || 'internal' }}
+          ROLLOUT: ${{ inputs.rollout || '10' }}
+          BUILD: ${{ inputs.build }}
+        run: bash .github/scripts/check-release.sh
+
+  build:
+    name: Build and sign
+    needs: check
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          submodules: true
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v6.3.0
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6.5.0
+
+      - name: Verify required secrets and restore credentials
+        env:
+          PEKCOMICS_KEYSTORE_BASE64: ${{ secrets.PEKCOMICS_KEYSTORE_BASE64 }}
+          PEKCOMICS_KEYSTORE_PASSWORD: ${{ secrets.PEKCOMICS_KEYSTORE_PASSWORD }}
+          PEKCOMICS_KEY_ALIAS: ${{ secrets.PEKCOMICS_KEY_ALIAS }}
+          PEKCOMICS_KEY_PASSWORD: ${{ secrets.PEKCOMICS_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          for secret in PEKCOMICS_KEYSTORE_BASE64 PEKCOMICS_KEYSTORE_PASSWORD PEKCOMICS_KEY_ALIAS PEKCOMICS_KEY_PASSWORD; do
+            if [ -z "${!secret}" ]; then
+              echo "::error::${secret} is not set. Add it under Settings > Secrets and variables > Actions."
+              exit 1
+            fi
+          done
+          printf '%s' "$PEKCOMICS_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > "$RUNNER_TEMP/upload.jks"
+          if [ ! -s "$RUNNER_TEMP/upload.jks" ]; then
+            echo "::error::Decoded upload keystore is empty."
+            exit 1
+          fi
+
+      # The build number is the last part of the tag. Google Play refuses an
+      # upload whose versionCode it has already seen, so each tag needs a new one.
+      - name: Stamp build number
+        env:
+          BUILD: ${{ needs.check.outputs.build }}
+        run: |
+          sed -i "s/^VERSION_BUILD=.*/VERSION_BUILD=${BUILD}/" version.properties
+          cat version.properties
+
+      - name: Build signed bundle
+        env:
+          PEKCOMICS_KEYSTORE_FILE: ${{ runner.temp }}/upload.jks
+          PEKCOMICS_KEYSTORE_PASSWORD: ${{ secrets.PEKCOMICS_KEYSTORE_PASSWORD }}
+          PEKCOMICS_KEY_ALIAS: ${{ secrets.PEKCOMICS_KEY_ALIAS }}
+          PEKCOMICS_KEY_PASSWORD: ${{ secrets.PEKCOMICS_KEY_PASSWORD }}
+        run: ./gradlew bundleProdRelease
+
+      - name: Verify the bundle is actually signed
+        run: |
+          BUNDLE=$(find app/build/outputs/bundle/prodRelease -name '*.aab' | head -1)
+          echo "Bundle: $BUNDLE"
+
+          # Verified locally against both a signed and an unsigned bundle:
+          #   - an unsigned .aab keeps the same filename, so the name proves nothing
+          #   - `jarsigner -verify` exits 0 even when unsigned (it just prints
+          #     "no manifest."), so the exit code proves nothing either
+          # Only the presence of "jar verified" in the output is reliable.
+          if ! jarsigner -verify "$BUNDLE" | grep -q "jar verified"; then
+            echo "::error::Bundle is NOT signed - Play would reject it."
+            jarsigner -verify "$BUNDLE" || true
+            exit 1
+          fi
+          echo "Bundle is signed."
+
+      - name: Upload bundle and mapping as artifacts
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: prod-release
+          if-no-files-found: error
+          path: |
+            app/build/outputs/bundle/prodRelease/*.aab
+            app/build/outputs/mapping/prodRelease/mapping.txt
+          retention-days: 90
+
+      - name: Clean up secrets from the runner
+        if: always()
+        run: rm -f "$RUNNER_TEMP/upload.jks"
+
+  # Waits here until a reviewer of the environment approves it on the run page.
+  # The Play key belongs in the environment's secrets, so no other job sees it.
+  publish:
+    name: Publish to Google Play
+    needs: [check, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: play-store
+
+    steps:
+      - name: Check the Play key
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+        run: |
+          if [ -z "$PLAY_SERVICE_ACCOUNT_JSON" ]; then
+            echo "::error::PLAY_SERVICE_ACCOUNT_JSON is not set. Add it under Settings > Environments > play-store."
+            exit 1
+          fi
+
+      - name: Download the signed bundle
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: prod-release
+          path: release
+
+      - name: Upload to Google Play
+        uses: r0adkll/upload-google-play@v1.1.5
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: az.pekstudios.pekcomics
+          releaseFiles: release/bundle/prodRelease/*.aab
+          track: ${{ inputs.track || 'internal' }}
+          status: ${{ needs.check.outputs.status }}
+          userFraction: ${{ needs.check.outputs.user_fraction }}
+          # Lets Play symbolicate R8-obfuscated crash reports.
+          mappingFile: release/mapping/prodRelease/mapping.txt

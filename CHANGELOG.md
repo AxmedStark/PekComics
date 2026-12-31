@@ -5,6 +5,13 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.21] - 2026-12-31
+### Added
+- **Test and Release Tags:** `test-0.1.21.1` builds `devDebug` and `prodDebug` for the testers, `rel-0.1.21.1` builds the signed version for Google Play. The last number is the build number. A tag for another version than the one in `version.properties` is refused. The accounts and keys still have to be added on GitHub, the README says how.
+- **Release Rules:** Only a commit on `main` with green checks and a changelog entry can be released, and only after an approval.
+### Changed
+- **Faster Checks:** Tests, the debug build with lint and the release build run at the same time. The test results are shown on the pull request.
+
 ## [0.1.20] - 2026-12-27
 ### Changed
 - **License:** all rights reserved from this version on. The code is public to read, but nobody may reuse it. Versions up to 0.1.19 stay under the Apache License 2.0.

@@ -51,8 +51,85 @@ move the link here. Dependabot suggests that once a week.
 
 Every change is a pull request to `main`. It raises the version in
 `version.properties` and adds an entry to [CHANGELOG.md](CHANGELOG.md).
-[`pr.yml`](.github/workflows/pr.yml) checks the code format, runs detekt, lint and
-all tests, and builds the debug and the release app.
+
+Three GitHub Actions workflows:
+
+| Workflow | Trigger | What it does |
+|---|---|---|
+| [`pr.yml`](.github/workflows/pr.yml) | PR / push to `main` | code format and detekt, and three jobs at the same time: all tests with coverage, `devDebug` with lint, and `prodRelease` with R8. `Build, test and lint` passes when all three did |
+| [`qa.yml`](.github/workflows/qa.yml) | tag `test-*` | build `devDebug` and `prodDebug` and send both to the testers |
+| [`release.yml`](.github/workflows/release.yml) | tag `rel-*`, or manual | check the commit, build a **signed** `bundleProdRelease`, verify the signature, wait for approval, upload to Google Play |
+
+`main` is protected: nobody can push to it or delete it, and a pull request needs
+`Build, test and lint` and `detekt`.
+
+## Test builds for QA
+
+Push a tag `test-<version>.<build number>`, on any commit, also before the merge:
+
+```bash
+git tag test-0.1.21.1 && git push origin test-0.1.21.1
+```
+
+The testers get `devDebug` and `prodDebug` in Firebase App Tester, with the tag and
+the changes of this version. Raise the last number for the next build:
+`test-0.1.21.2`. The version must match `version.properties`. A `test-` tag never
+reaches Google Play.
+
+Set up once:
+
+1. In the Firebase console, add two Android apps, `az.pekstudios.pekcomics` and `az.pekstudios.pekcomics.debug`. Then App Distribution → **Get started**, once for each of them (choose the app at the top).
+2. In Google Cloud Shell, in a clone of this repo. Run it again to add testers:
+
+```bash
+bash .github/scripts/setup-qa-build.sh <project-id> <tester email>
+```
+
+3. Settings → Environments → `qa`, open only to tags `test-*`. Add four **variables**:
+
+| Variable | Where it comes from |
+|---|---|
+| `GCP_WORKLOAD_IDENTITY_PROVIDER` | the script prints it |
+| `GCP_QA_SERVICE_ACCOUNT` | the script prints it |
+| `FIREBASE_APP_ID_DEV` | Firebase console → Project settings → the app `az.pekstudios.pekcomics.debug` → App ID |
+| `FIREBASE_APP_ID_PROD` | the same for `az.pekstudios.pekcomics` |
+
+4. Add a debug key, so that a new test build installs over the last one:
+
+```bash
+base64 -i ~/.android/debug.keystore | gh secret set QA_KEYSTORE_BASE64 --env qa --repo AxmedStark/PekComics
+```
+
+## Releases
+
+Push a tag `rel-<version>.<build number>` on a commit of `main`:
+
+```bash
+git tag rel-0.1.21.1 && git push origin rel-0.1.21.1
+```
+
+Wait for the build, then open the run on GitHub and approve the upload.
+
+The release is refused if the commit is not on `main`, CI has not passed on it, the
+tag does not match `version.properties`, `CHANGELOG.md` has no entry for the version,
+or the environment `play-store` has no reviewer. The rules are in
+`.github/scripts/check-release.sh`.
+
+The last number of the tag is the build number, from 1 to 999. Raise it for every
+upload of the same version, because Google Play takes each `versionCode` only once.
+It has nothing to do with the numbers of the `test-` tags. A tag goes to the
+**internal** track. Run the workflow by hand, with a new build number, to choose
+another. Production goes to 10% of users first unless you choose another share.
+
+These secrets are needed once:
+
+| Secret | Where | How to produce it |
+|---|---|---|
+| `PEKCOMICS_KEYSTORE_BASE64` | Secrets and variables → Actions | `base64 -i upload.jks \| pbcopy` |
+| `PEKCOMICS_KEYSTORE_PASSWORD` | the same | Keystore password |
+| `PEKCOMICS_KEY_ALIAS` | the same | Signing key alias |
+| `PEKCOMICS_KEY_PASSWORD` | the same | Signing key password |
+| `PLAY_SERVICE_ACCOUNT_JSON` | Environments → `play-store` | JSON key of a Google Cloud service account that is invited in Play Console → Users and permissions (paste the whole file) |
 
 ## License
 
