@@ -13,6 +13,8 @@ android {
 dependencies {
     api(projects.platform.common)
 
+    implementation(projects.platform.files)
+
     implementation(libs.libarchive)
 
     testImplementation(projects.platform.testing)

@@ -6,8 +6,8 @@ import android.os.ParcelFileDescriptor
 import az.pekstudios.pekcomics.core.archive.ArchiveLimits
 import az.pekstudios.pekcomics.core.archive.ComicFile
 import az.pekstudios.pekcomics.core.archive.process.PagesInProcess
-import az.pekstudios.pekcomics.core.archive.readingFile
 import az.pekstudios.platform.common.PekResult
+import az.pekstudios.platform.files.readingFile
 import java.io.Closeable
 
 /** A comic as a PDF. Another process draws its pages, see [PdfService]. */

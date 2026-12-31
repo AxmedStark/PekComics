@@ -12,6 +12,7 @@ dependencies {
     implementation(projects.core.archive)
     implementation(projects.core.database)
     implementation(projects.core.network)
+    implementation(projects.platform.files)
 
     // api: the app gives Coil the loader that is made here.
     api(libs.coil)

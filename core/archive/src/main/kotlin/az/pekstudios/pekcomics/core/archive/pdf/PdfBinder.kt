@@ -4,9 +4,9 @@ import android.graphics.Bitmap
 import android.graphics.Color
 import android.os.ParcelFileDescriptor
 import az.pekstudios.pekcomics.core.archive.ArchiveLimits
-import az.pekstudios.pekcomics.core.archive.FileProblem
 import az.pekstudios.pekcomics.core.archive.process.PageBinder
 import az.pekstudios.platform.common.DataError
+import az.pekstudios.platform.files.FileProblem
 import java.io.DataOutputStream
 import kotlin.math.sqrt
 

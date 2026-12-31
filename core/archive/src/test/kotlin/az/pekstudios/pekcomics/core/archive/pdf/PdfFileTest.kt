@@ -10,12 +10,12 @@ import androidx.test.core.app.ApplicationProvider
 import az.pekstudios.pekcomics.core.archive.ArchiveLimits
 import az.pekstudios.pekcomics.core.archive.ComicFile
 import az.pekstudios.pekcomics.core.archive.ComicFileOpener
-import az.pekstudios.pekcomics.core.archive.FileProblem
 import az.pekstudios.pekcomics.core.archive.TestService
 import az.pekstudios.pekcomics.core.archive.forReading
 import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.common.PekResult
 import az.pekstudios.platform.common.getOrNull
+import az.pekstudios.platform.files.FileProblem
 import com.google.common.truth.Truth.assertThat
 import org.junit.Before
 import org.junit.Rule

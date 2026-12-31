@@ -2,10 +2,10 @@ package az.pekstudios.pekcomics.core.archive.rar
 
 import android.os.ParcelFileDescriptor
 import az.pekstudios.pekcomics.core.archive.ArchiveLimits
-import az.pekstudios.pekcomics.core.archive.FileProblem
 import az.pekstudios.pekcomics.core.archive.findPages
 import az.pekstudios.pekcomics.core.archive.process.PageBinder
 import az.pekstudios.platform.common.DataError
+import az.pekstudios.platform.files.FileProblem
 import java.io.DataOutputStream
 
 /** Answers with the pages as they are in the RAR. */

@@ -3,6 +3,7 @@ package az.pekstudios.pekcomics.core.archive
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import az.pekstudios.platform.common.DataError
+import az.pekstudios.platform.files.FileProblem
 
 /** Turns the bytes of a page into a picture that surely fits into the memory. */
 internal class PictureDecoder(private val limits: ArchiveLimits) {

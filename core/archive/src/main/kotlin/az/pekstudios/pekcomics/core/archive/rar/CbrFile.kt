@@ -6,8 +6,8 @@ import az.pekstudios.pekcomics.core.archive.ArchiveLimits
 import az.pekstudios.pekcomics.core.archive.PagePack
 import az.pekstudios.pekcomics.core.archive.process.PagesInProcess
 import az.pekstudios.pekcomics.core.archive.process.readCount
-import az.pekstudios.pekcomics.core.archive.readingFile
 import az.pekstudios.platform.common.PekResult
+import az.pekstudios.platform.files.readingFile
 import java.io.Closeable
 
 /** A comic as a RAR of pictures. Another process unpacks it, see [RarService]. */

@@ -4,8 +4,8 @@ import android.app.Service
 import android.content.Context
 import android.os.ParcelFileDescriptor
 import az.pekstudios.pekcomics.core.archive.ArchiveLimits
-import az.pekstudios.pekcomics.core.archive.FileProblem
 import az.pekstudios.platform.common.DataError
+import az.pekstudios.platform.files.FileProblem
 import java.io.Closeable
 import java.io.DataInputStream
 import java.io.IOException

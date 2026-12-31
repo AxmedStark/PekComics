@@ -2,9 +2,9 @@ package az.pekstudios.pekcomics.core.archive.pdf
 
 import android.graphics.Bitmap
 import az.pekstudios.pekcomics.core.archive.ArchiveLimits
-import az.pekstudios.pekcomics.core.archive.FileProblem
 import az.pekstudios.pekcomics.core.archive.process.readCount
 import az.pekstudios.platform.common.DataError
+import az.pekstudios.platform.files.FileProblem
 import java.io.DataInputStream
 import java.io.DataOutputStream
 import java.nio.ByteBuffer

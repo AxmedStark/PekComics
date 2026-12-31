@@ -7,11 +7,11 @@ import android.net.Uri
 import android.provider.DocumentsContract
 import android.provider.DocumentsContract.Document
 import androidx.core.net.toUri
-import az.pekstudios.pekcomics.core.archive.NaturalOrder
 import az.pekstudios.pekcomics.core.model.ComicId
 import az.pekstudios.pekcomics.core.model.LibraryComic
 import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.common.PekResult
+import az.pekstudios.platform.files.NaturalOrder
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 
