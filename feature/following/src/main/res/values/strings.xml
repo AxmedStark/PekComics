@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="coming_issues">Coming issues</string>
+    <string name="followed_series">Series</string>
+    <string name="nothing_coming">No new issues are announced for the series you follow.</string>
+    <string name="nothing_followed">You don\'t follow any series yet. Find one in the search and tap Follow.</string>
+    <string name="issue_on">%1$s · %2$s</string>
+</resources>

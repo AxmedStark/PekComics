@@ -65,6 +65,21 @@ class TabsTest {
         compose.onNodeWithText("Space Duck: The Moon Years").assertIsDisplayed()
     }
 
+    @Test
+    fun `a followed series is in its own tab`() {
+        search("space duck")
+        compose.onNodeWithText("Space Duck: The Moon Years").performClick()
+        waitFor { compose.onNodeWithText("Follow") }
+        compose.onNodeWithText("Follow").performClick()
+        waitFor { compose.onNodeWithText("Unfollow") }
+        compose.onNodeWithContentDescription("Back").performClick()
+
+        waitFor { compose.onNodeWithText("Following") }
+        compose.onNodeWithText("Following").performClick()
+
+        waitFor { compose.onNodeWithText("#11 ·", substring = true) }
+    }
+
     private fun waitFor(node: () -> SemanticsNodeInteraction) = compose.waitUntil(timeoutMillis = 5_000) {
         runCatching { node().assertIsDisplayed() }.isSuccess
     }
