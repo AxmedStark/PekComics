@@ -49,6 +49,7 @@ include(":core:data")
 include(":core:database")
 include(":core:domain")
 include(":core:model")
+include(":core:network")
 include(":core:testing")
 
 // Shared with other Pek apps, from the repository pek-platform

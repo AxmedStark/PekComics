@@ -4,11 +4,13 @@ import az.pekstudios.pekcomics.core.data.comic.ComicFiles
 import az.pekstudios.pekcomics.core.data.comic.PhoneComicFiles
 import az.pekstudios.pekcomics.core.data.repository.ComicRepositoryImpl
 import az.pekstudios.pekcomics.core.data.repository.CopiedComicRepositoryImpl
+import az.pekstudios.pekcomics.core.data.repository.FreeComicRepositoryImpl
 import az.pekstudios.pekcomics.core.data.repository.LibraryRepositoryImpl
 import az.pekstudios.pekcomics.core.data.repository.ReadingDirectionRepositoryImpl
 import az.pekstudios.pekcomics.core.data.repository.ReadingProgressRepositoryImpl
 import az.pekstudios.pekcomics.core.domain.repository.ComicRepository
 import az.pekstudios.pekcomics.core.domain.repository.CopiedComicRepository
+import az.pekstudios.pekcomics.core.domain.repository.FreeComicRepository
 import az.pekstudios.pekcomics.core.domain.repository.LibraryRepository
 import az.pekstudios.pekcomics.core.domain.repository.ReadingDirectionRepository
 import az.pekstudios.pekcomics.core.domain.repository.ReadingProgressRepository
@@ -36,6 +38,10 @@ internal interface DataModule {
     @Binds
     @Singleton
     fun bindCopiedComicRepository(impl: CopiedComicRepositoryImpl): CopiedComicRepository
+
+    @Binds
+    @Singleton
+    fun bindFreeComicRepository(impl: FreeComicRepositoryImpl): FreeComicRepository
 
     @Binds
     @Singleton

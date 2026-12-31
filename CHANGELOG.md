@@ -5,6 +5,12 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.22] - 2026-12-31
+### Added
+- **Free Comics, First Part:** the app can download episodes of Pepper&Carrot by David Revoy (CC BY 4.0) and keep them with the other comics, to read without the internet. The screen for it comes next.
+- **Safe Downloads:** only from the site of the comic, with limits for the size of a page, the number of pages and the whole episode. An episode is kept as a whole or not at all.
+- **Internet Permission:** the app has it from this version on. It only downloads, nothing about the user's comics is sent.
+
 ## [0.1.21] - 2026-12-31
 ### Added
 - **Test and Release Tags:** `test-0.1.21.1` builds `devDebug` and `prodDebug` for the testers, `rel-0.1.21.1` builds the signed version for Google Play. The last number is the build number. A tag for another version than the one in `version.properties` is refused. The accounts and keys still have to be added on GitHub, the README says how.
