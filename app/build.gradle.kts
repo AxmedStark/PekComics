@@ -16,6 +16,7 @@ android {
 dependencies {
     implementation(projects.core.data)
     implementation(projects.core.model)
+    implementation(projects.feature.free)
     implementation(projects.feature.library)
     implementation(projects.feature.reader)
     implementation(projects.platform.ui)

@@ -41,7 +41,12 @@ class ComicPageFetcherTest {
 
     /** Lazy, because Coil remembers the main thread it finds, and the rule replaces that one first. */
     private val loader by lazy {
-        ImageModule.provideImageLoader(context, ComicPageFetcher.Factory(openComics), ComicCoverFetcher.Factory(files))
+        ImageModule.provideImageLoader(
+            context,
+            ComicPageFetcher.Factory(openComics),
+            ComicCoverFetcher.Factory(files),
+            freeComics = { error("A comic of the phone needs no internet") },
+        )
     }
 
     @After

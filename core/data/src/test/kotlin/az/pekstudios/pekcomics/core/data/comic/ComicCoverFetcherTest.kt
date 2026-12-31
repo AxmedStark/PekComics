@@ -40,6 +40,7 @@ class ComicCoverFetcherTest {
             context,
             ComicPageFetcher.Factory(OpenComics(files)),
             ComicCoverFetcher.Factory(files),
+            freeComics = { error("A comic of the phone needs no internet") },
         )
     }
 

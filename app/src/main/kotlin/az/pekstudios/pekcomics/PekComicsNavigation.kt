@@ -6,6 +6,7 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.compose.composable
 import androidx.navigation.toRoute
 import az.pekstudios.pekcomics.core.model.ComicId
+import az.pekstudios.pekcomics.feature.free.FreeComicsScreen
 import az.pekstudios.pekcomics.feature.library.LibraryScreen
 import az.pekstudios.pekcomics.feature.library.OpenFileScreen
 import az.pekstudios.pekcomics.feature.reader.ReaderScreen
@@ -13,6 +14,9 @@ import kotlinx.serialization.Serializable
 
 @Serializable
 internal data object LibraryRoute
+
+@Serializable
+internal data object FreeComicsRoute
 
 /** Holds the id as text, because the navigation library can only save simple values. */
 @Serializable
@@ -24,7 +28,15 @@ internal data class OpenFileRoute(val address: String)
 
 internal fun NavGraphBuilder.pekComicsScreens(navController: NavController) {
     composable<LibraryRoute> {
-        LibraryScreen(onComicClick = navController::openReader, onFileChosen = navController::openFile)
+        LibraryScreen(
+            onComicClick = navController::openReader,
+            onFileChosen = navController::openFile,
+            onFreeComics = navController::openFreeComics,
+        )
+    }
+
+    composable<FreeComicsRoute> {
+        FreeComicsScreen(onComicClick = navController::openReader, onBackClick = navController::leaveFreeComics)
     }
 
     composable<OpenFileRoute> { backStackEntry ->
@@ -52,6 +64,17 @@ internal fun NavController.openCopy(id: ComicId) {
     navigate(ReaderRoute(id.key)) {
         popUpTo<LibraryRoute>()
     }
+}
+
+/** A second quick tap does not open them twice. */
+internal fun NavController.openFreeComics() {
+    navigate(FreeComicsRoute) {
+        launchSingleTop = true
+    }
+}
+
+internal fun NavController.leaveFreeComics() {
+    popBackStack<FreeComicsRoute>(inclusive = true)
 }
 
 internal fun NavController.leaveFile() {
