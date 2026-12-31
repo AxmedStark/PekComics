@@ -17,6 +17,7 @@ roborazzi {
 dependencies {
     implementation(projects.core.model)
     implementation(projects.platform.ui)
+    implementation(libs.androidx.compose.material.icons.extended)
 
     testImplementation(projects.platform.testing)
     testImplementation(libs.androidx.compose.ui.test.junit4)

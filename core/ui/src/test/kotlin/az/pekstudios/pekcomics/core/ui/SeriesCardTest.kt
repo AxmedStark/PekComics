@@ -1,11 +1,16 @@
 package az.pekstudios.pekcomics.core.ui
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import az.pekstudios.pekcomics.core.model.Series
 import az.pekstudios.pekcomics.core.model.SeriesId
 import az.pekstudios.platform.ui.theme.PekTheme
+import com.google.common.truth.Truth.assertThat
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,6 +44,30 @@ class SeriesCardTest {
         show(Series(SeriesId("1"), "space Duck"))
 
         compose.onNodeWithText("S").assertIsDisplayed()
+    }
+
+    @Test
+    fun `only a followed series is marked`() {
+        compose.setContent {
+            PekTheme {
+                Column {
+                    SeriesCard(Series(SeriesId("1"), "Space Duck"), isFollowed = true)
+                    SeriesCard(Series(SeriesId("2"), "Moon Frog"))
+                }
+            }
+        }
+
+        compose.onAllNodesWithContentDescription("Followed").assertCountEquals(1)
+    }
+
+    @Test
+    fun `it can be tapped`() {
+        var clicks = 0
+        compose.setContent { PekTheme { SeriesCard(Series(SeriesId("1"), "Space Duck"), onClick = { clicks++ }) } }
+
+        compose.onNodeWithText("Space Duck").performClick()
+
+        assertThat(clicks).isEqualTo(1)
     }
 
     private fun show(series: Series) = compose.setContent { PekTheme { SeriesCard(series) } }

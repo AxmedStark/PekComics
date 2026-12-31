@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="followed">Followed</string>
+    <string name="issue">#%1$s</string>
+    <string name="no_date">No date yet</string>
+</resources>

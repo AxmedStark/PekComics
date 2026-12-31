@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="follow">Follow</string>
+    <string name="unfollow">Unfollow</string>
+    <string name="coming">Coming</string>
+    <string name="out_now">Out now</string>
+    <string name="no_issues">No issues are known yet.</string>
+</resources>

@@ -27,8 +27,10 @@ internal data class ReaderRoute(val comicKey: String)
 internal data class OpenFileRoute(val address: String)
 
 internal fun NavGraphBuilder.pekComicsScreens(navController: NavController) {
+    seriesScreens(navController)
+
     composable<LibraryRoute> {
-        MainScreen {
+        MainScreen(seriesTabs(navController)) {
             LibraryScreen(
                 onComicClick = navController::openReader,
                 onFileChosen = navController::openFile,

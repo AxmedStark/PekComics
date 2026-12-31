@@ -31,6 +31,7 @@ class SearchContentTest {
 
     private var query by mutableStateOf("")
     private var retries = 0
+    private val opened = mutableListOf<SeriesId>()
 
     @Test
     fun `typing changes the query`() {
@@ -62,6 +63,16 @@ class SearchContentTest {
     }
 
     @Test
+    fun `a series can be opened, and a followed one is marked`() {
+        show(SearchUiState.Success(listOf(Series(SeriesId("1"), "Space Duck"))), followed = setOf(SeriesId("1")))
+
+        compose.onNodeWithContentDescription("Followed").assertIsDisplayed()
+        compose.onNodeWithText("Space Duck").performClick()
+
+        assertThat(opened).containsExactly(SeriesId("1"))
+    }
+
+    @Test
     fun `says that nothing was found`() {
         show(SearchUiState.Empty("zzz"))
 
@@ -77,7 +88,16 @@ class SearchContentTest {
         assertThat(retries).isEqualTo(1)
     }
 
-    private fun show(state: SearchUiState) = compose.setContent {
-        PekTheme { SearchContent(query, state, onQueryChange = { query = it }, onRetry = { retries++ }) }
+    private fun show(state: SearchUiState, followed: Set<SeriesId> = emptySet()) = compose.setContent {
+        PekTheme {
+            SearchContent(
+                query = query,
+                uiState = state,
+                followed = followed,
+                onQueryChange = { query = it },
+                onRetry = { retries++ },
+                onSeriesClick = { opened += it },
+            )
+        }
     }
 }
