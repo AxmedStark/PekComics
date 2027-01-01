@@ -5,6 +5,10 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.31] - 2027-01-01
+### Changed
+- **PDF and Zoom:** The code that draws the pages of a PDF and the code that zooms a page now come from pek-platform, shared with PekBooks. Nothing changes for the user.
+
 ## [0.1.30] - 2027-01-01
 ### Changed
 - **Folder of Comics:** The code that finds the files in the chosen folder and copies files of other apps now comes from pek-platform, shared with PekBooks.

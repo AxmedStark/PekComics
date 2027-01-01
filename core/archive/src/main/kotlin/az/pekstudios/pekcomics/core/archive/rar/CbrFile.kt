@@ -4,10 +4,10 @@ import android.content.Context
 import android.os.ParcelFileDescriptor
 import az.pekstudios.pekcomics.core.archive.ArchiveLimits
 import az.pekstudios.pekcomics.core.archive.PagePack
-import az.pekstudios.pekcomics.core.archive.process.PagesInProcess
-import az.pekstudios.pekcomics.core.archive.process.readCount
 import az.pekstudios.platform.common.PekResult
 import az.pekstudios.platform.files.readingFile
+import az.pekstudios.platform.pdf.process.PagesInProcess
+import az.pekstudios.platform.pdf.process.readCount
 import java.io.Closeable
 
 /** A comic as a RAR of pictures. Another process unpacks it, see [RarService]. */
@@ -26,6 +26,6 @@ internal class CbrFile private constructor(private val pages: PagesInProcess, pr
         private const val WHOLE_PAGE = 0
 
         fun open(context: Context, file: ParcelFileDescriptor, limits: ArchiveLimits): CbrFile =
-            CbrFile(PagesInProcess.find(context, RarService::class.java, file, limits), limits)
+            CbrFile(PagesInProcess.find(context, RarService::class.java, file, limits.pages), limits)
     }
 }

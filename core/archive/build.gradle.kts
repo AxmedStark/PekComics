@@ -5,15 +5,13 @@ plugins {
 
 android {
     namespace = "az.pekstudios.pekcomics.core.archive"
-
-    // How the app talks to the processes that read comics.
-    buildFeatures.aidl = true
 }
 
 dependencies {
     api(projects.platform.common)
 
     implementation(projects.platform.files)
+    implementation(projects.platform.pdf)
 
     implementation(libs.libarchive)
 

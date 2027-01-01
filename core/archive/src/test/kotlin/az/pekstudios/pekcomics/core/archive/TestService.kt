@@ -1,7 +1,7 @@
 package az.pekstudios.pekcomics.core.archive
 
 import android.os.ParcelFileDescriptor
-import az.pekstudios.pekcomics.core.archive.process.IPageService
+import az.pekstudios.platform.pdf.process.IPageService
 import java.io.DataOutputStream
 
 /** Stands for a process that a harmful file has crashed or taken over. */
