@@ -8,6 +8,7 @@ import android.database.MatrixCursor
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.ParcelFileDescriptor
+import android.provider.DocumentsContract.Document
 import android.provider.OpenableColumns
 import androidx.test.core.app.ApplicationProvider
 import az.pekstudios.pekcomics.core.archive.ComicFileOpener
@@ -28,6 +29,9 @@ internal fun phoneComicFiles(context: Context): PhoneComicFiles {
 internal class TestFileApp : ContentProvider() {
 
     var fileName: String? = "Space Duck 01.cbz"
+
+    /** Null for an app that doesn't tell it. */
+    var lastModified: Long? = 1_000
     var crash: RuntimeException? = null
 
     /** Happens while another app asks for a file or its name. */
@@ -76,7 +80,8 @@ internal class TestFileApp : ContentProvider() {
         crash?.let { throw it }
         onQuestion()
         val name = fileName ?: return null
-        return MatrixCursor(arrayOf(OpenableColumns.DISPLAY_NAME)).apply { addRow(arrayOf(name)) }
+        return MatrixCursor(arrayOf(OpenableColumns.DISPLAY_NAME, Document.COLUMN_LAST_MODIFIED))
+            .apply { addRow(arrayOf<Any?>(name, lastModified)) }
     }
 
     override fun onCreate() = true

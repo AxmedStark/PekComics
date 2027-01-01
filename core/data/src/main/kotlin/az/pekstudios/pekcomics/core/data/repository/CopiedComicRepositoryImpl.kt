@@ -1,6 +1,7 @@
 package az.pekstudios.pekcomics.core.data.repository
 
 import az.pekstudios.pekcomics.core.data.comic.ComicCopies
+import az.pekstudios.pekcomics.core.data.comic.SavedCovers
 import az.pekstudios.pekcomics.core.domain.repository.CopiedComicRepository
 import az.pekstudios.pekcomics.core.model.ComicId
 import az.pekstudios.pekcomics.core.model.LibraryComic
@@ -13,7 +14,10 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 import javax.inject.Inject
 
-internal class CopiedComicRepositoryImpl @Inject constructor(private val copies: ComicCopies) : CopiedComicRepository {
+internal class CopiedComicRepositoryImpl @Inject constructor(
+    private val copies: ComicCopies,
+    private val covers: SavedCovers,
+) : CopiedComicRepository {
 
     override val all: Flow<List<LibraryComic>> = copies.changes.map { copies.all() }.flowOn(Dispatchers.IO)
 
@@ -23,5 +27,6 @@ internal class CopiedComicRepositoryImpl @Inject constructor(private val copies:
 
     override suspend fun remove(id: ComicId) = withContext(Dispatchers.IO) {
         copies.remove(id)
+        covers.remove(id)
     }
 }

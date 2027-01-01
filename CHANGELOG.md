@@ -5,6 +5,10 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.29] - 2027-01-01
+### Fixed
+- **Covers:** After a new start of the app the covers are there at once, instead of staying grey for some seconds. The app now keeps the small covers of the last comics on the phone. A comic that has changed gets its new cover, and removed comics take their covers along.
+
 ## [0.1.28] - 2026-12-31
 ### Added
 - **Following, Only in the Dev App:** A third tab shows the coming issues of all followed series, the next one first, and a list of these series. If some of them can't be loaded, the rest is still shown.

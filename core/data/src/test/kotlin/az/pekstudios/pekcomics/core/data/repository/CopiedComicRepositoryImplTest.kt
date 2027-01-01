@@ -1,6 +1,7 @@
 package az.pekstudios.pekcomics.core.data.repository
 
 import android.app.Application
+import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
@@ -8,6 +9,8 @@ import az.pekstudios.pekcomics.core.archive.ComicFileOpener
 import az.pekstudios.pekcomics.core.data.comic.ComicCopies
 import az.pekstudios.pekcomics.core.data.comic.CopyLimits
 import az.pekstudios.pekcomics.core.data.comic.OpenComics
+import az.pekstudios.pekcomics.core.data.comic.SavedCover
+import az.pekstudios.pekcomics.core.data.comic.SavedCovers
 import az.pekstudios.pekcomics.core.data.comic.TestFileApp
 import az.pekstudios.pekcomics.core.data.comic.phoneComicFiles
 import az.pekstudios.pekcomics.core.model.Comic
@@ -34,7 +37,8 @@ class CopiedComicRepositoryImplTest {
 
     private val fileApp = TestFileApp.start()
     private val context = ApplicationProvider.getApplicationContext<Application>()
-    private val copies = CopiedComicRepositoryImpl(comicCopies())
+    private val covers = SavedCovers(context)
+    private val copies = CopiedComicRepositoryImpl(comicCopies(), covers)
 
     @Test
     fun `at first there are no copies`() = runTest {
@@ -94,6 +98,16 @@ class CopiedComicRepositoryImplTest {
     }
 
     @Test
+    fun `a removed copy takes its saved cover along, and no other`() = runTest {
+        val ids = listOf(add("a.cbz", 10), add("b.cbz", 20))
+        ids.forEach { covers.save(it, "1", SavedCover(createBitmap(10, 10), width = 10)) }
+
+        copies.remove(ids.first())
+
+        assertThat(ids.map { covers.read(it, "1", width = 10) != null }).containsExactly(false, true).inOrder()
+    }
+
+    @Test
     fun `a file that is no comic is not kept`() = runTest {
         val broken = fileApp.addFile("broken", ByteArray(100)).key
         val empty = fileApp.addComic("empty").key
@@ -109,10 +123,10 @@ class CopiedComicRepositoryImplTest {
         val address = fileApp.addComic("1", 10).key
         val size = context.contentResolver.openInputStream(address.toUri())!!.use { it.readBytes() }.size.toLong()
 
-        assertThat(CopiedComicRepositoryImpl(comicCopies(CopyLimits(bytes = size - 1))).add(address))
+        assertThat(CopiedComicRepositoryImpl(comicCopies(CopyLimits(bytes = size - 1)), covers).add(address))
             .isEqualTo(PekResult.Failure(DataError.File.TooLarge))
         assertThat(filesOfTheApp()).isEmpty()
-        assertThat(CopiedComicRepositoryImpl(comicCopies(CopyLimits(bytes = size))).add(address))
+        assertThat(CopiedComicRepositoryImpl(comicCopies(CopyLimits(bytes = size)), covers).add(address))
             .isInstanceOf(PekResult.Success::class.java)
     }
 
@@ -120,7 +134,7 @@ class CopiedComicRepositoryImplTest {
     fun `a copy never fills the phone`() = runTest {
         val address = fileApp.addComic("1", 10).key
 
-        assertThat(CopiedComicRepositoryImpl(comicCopies(CopyLimits(keepFree = Long.MAX_VALUE))).add(address))
+        assertThat(CopiedComicRepositoryImpl(comicCopies(CopyLimits(keepFree = Long.MAX_VALUE)), covers).add(address))
             .isEqualTo(PekResult.Failure(DataError.File.TooLarge))
         assertThat(filesOfTheApp()).isEmpty()
     }
@@ -209,7 +223,7 @@ class CopiedComicRepositoryImplTest {
     fun `copies are still there after a new start`() = runTest {
         add("a.cbz", 10)
 
-        assertThat(CopiedComicRepositoryImpl(comicCopies()).all.first().map { it.title }).containsExactly("a")
+        assertThat(CopiedComicRepositoryImpl(comicCopies(), covers).all.first().map { it.title }).containsExactly("a")
     }
 
     private fun comicCopies(limits: CopyLimits = CopyLimits()) = ComicCopies(context, ComicFileOpener(context), limits)

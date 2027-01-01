@@ -1,6 +1,5 @@
 package az.pekstudios.pekcomics.core.data.comic
 
-import android.graphics.Bitmap
 import android.graphics.drawable.BitmapDrawable
 import az.pekstudios.pekcomics.core.domain.ComicPageException
 import az.pekstudios.pekcomics.core.model.ComicCover
@@ -27,32 +26,41 @@ internal class ComicCoverFetcher(
     private val cover: ComicCover,
     private val options: Options,
     private val files: ComicFiles,
+    private val covers: SavedCovers,
     private val dispatcher: CoroutineDispatcher,
 ) : Fetcher {
 
     override suspend fun fetch(): FetchResult {
         val width = options.size.width.pxOrElse { Int.MAX_VALUE }
-        return when (val picture = withContext(dispatcher) { readFirstPage(width) }) {
-            is PekResult.Success -> DrawableResult(
-                drawable = BitmapDrawable(options.context.resources, picture.data),
-                // A picture that is narrower than asked for is all there is, so Coil need not try again.
-                isSampled = picture.data.width >= width,
-                dataSource = DataSource.DISK,
-            )
-
-            is PekResult.Failure -> throw ComicPageException(picture.error)
-        }
+        val version = withContext(Dispatchers.IO) { files.version(cover.comicId) }
+        // Not in the queue of those that open a file, because they can take seconds.
+        val saved = version?.let { withContext(Dispatchers.IO) { covers.read(cover.comicId, it, width) } }
+        return (saved ?: withContext(dispatcher) { readFirstPage(width, version) }).toResult()
     }
 
-    private fun readFirstPage(width: Int): PekResult<Bitmap> =
-        files.open(cover.comicId).flatMap { file -> file.use { it.readPage(0, width) } }
+    private fun readFirstPage(width: Int, version: String?): SavedCover =
+        when (val page = files.open(cover.comicId).flatMap { file -> file.use { it.readPage(0, width) } }) {
+            is PekResult.Success -> SavedCover(page.data, width).also {
+                if (version != null) covers.save(cover.comicId, version, it)
+            }
 
-    class Factory @Inject constructor(private val files: ComicFiles) : Fetcher.Factory<ComicCover> {
+            is PekResult.Failure -> throw ComicPageException(page.error)
+        }
+
+    private fun SavedCover.toResult() = DrawableResult(
+        drawable = BitmapDrawable(options.context.resources, picture),
+        // A picture that is narrower than asked for is all there is, so Coil need not try again.
+        isSampled = picture.width >= width,
+        dataSource = DataSource.DISK,
+    )
+
+    class Factory @Inject constructor(private val files: ComicFiles, private val covers: SavedCovers) :
+        Fetcher.Factory<ComicCover> {
 
         private val dispatcher = Dispatchers.IO.limitedParallelism(COVERS_AT_ONCE)
 
         override fun create(data: ComicCover, options: Options, imageLoader: ImageLoader): Fetcher =
-            ComicCoverFetcher(data, options, files, dispatcher)
+            ComicCoverFetcher(data, options, files, covers, dispatcher)
     }
 }
 

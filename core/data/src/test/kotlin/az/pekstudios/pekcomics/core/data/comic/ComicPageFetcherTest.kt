@@ -44,7 +44,7 @@ class ComicPageFetcherTest {
         ImageModule.provideImageLoader(
             context,
             ComicPageFetcher.Factory(openComics),
-            ComicCoverFetcher.Factory(files),
+            ComicCoverFetcher.Factory(files, SavedCovers(context)),
             freeComics = { error("A comic of the phone needs no internet") },
         )
     }
