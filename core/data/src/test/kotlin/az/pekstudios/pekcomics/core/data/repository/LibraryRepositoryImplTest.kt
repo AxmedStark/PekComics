@@ -96,6 +96,18 @@ class LibraryRepositoryImplTest {
         assertThat(titles()).containsExactly("a")
     }
 
+    /** Google Drive can do that. The list on the screen crashes with two of the same. */
+    @Test
+    fun `a comic that is in two folders is found once`() = runTest {
+        fileApp.addFolder("comics", "Duck")
+        fileApp.addFile("comics", "a.cbz", id = "id of a")
+        fileApp.addFile("comics/Duck", "a.cbz", id = "id of a")
+
+        library.chooseFolder(addressOf("comics"))
+
+        assertThat(titles()).containsExactly("a")
+    }
+
     /** For example on a memory card that was taken out. */
     @Test
     fun `a folder that is gone says so`() = runTest {

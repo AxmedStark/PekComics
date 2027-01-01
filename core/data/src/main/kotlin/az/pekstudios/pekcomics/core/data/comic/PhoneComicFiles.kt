@@ -9,6 +9,7 @@ import az.pekstudios.pekcomics.core.archive.ComicFileOpener
 import az.pekstudios.pekcomics.core.model.ComicId
 import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.common.PekResult
+import az.pekstudios.platform.otherapps.askOtherApp
 import dagger.hilt.android.qualifiers.ApplicationContext
 import javax.inject.Inject
 

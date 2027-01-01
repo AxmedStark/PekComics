@@ -5,6 +5,12 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.30] - 2027-01-01
+### Changed
+- **Folder of Comics:** The code that finds the files in the chosen folder and copies files of other apps now comes from pek-platform, shared with PekBooks.
+### Fixed
+- **Same Comic in Two Folders:** Google Drive can show one file in two folders. Such a comic is now listed once.
+
 ## [0.1.29] - 2027-01-01
 ### Fixed
 - **Covers:** After a new start of the app the covers are there at once, instead of staying grey for some seconds. The app now keeps the small covers of the last comics on the phone. A comic that has changed gets its new cover, and removed comics take their covers along.
