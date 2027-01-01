@@ -2,17 +2,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <application>
-        <!-- Processes without any permissions, because RAR and PDF files are read by code written in C and C++. -->
+        <!-- A process without any permissions, because RAR files are read by code written in C. PDF files have their own, in pek-platform. -->
         <service
             android:name=".rar.RarService"
             android:exported="false"
             android:isolatedProcess="true"
             android:process=":rar" />
-        <service
-            android:name=".pdf.PdfService"
-            android:exported="false"
-            android:isolatedProcess="true"
-            android:process=":pdf" />
     </application>
 
 </manifest>

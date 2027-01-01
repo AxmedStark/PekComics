@@ -31,6 +31,7 @@ import az.pekstudios.pekcomics.core.model.ReadingDirection
 import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.ui.component.PekErrorView
 import az.pekstudios.platform.ui.component.PekLoadingView
+import az.pekstudios.platform.ui.theme.HideSystemBars
 import az.pekstudios.platform.ui.theme.PekTheme
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull

@@ -35,7 +35,7 @@ No keys and no Firebase config are needed so far.
 ```bash
 ./gradlew assembleDevDebug          # build for development
 ./gradlew test                      # all unit tests
-./gradlew :core:archive:connectedDebugAndroidTest  # CBR and PDF files, needs an emulator or a phone
+./gradlew :core:archive:connectedDebugAndroidTest  # CBR files, needs an emulator or a phone
 ./gradlew lintDevDebug              # lint
 ./gradlew detekt                    # Kotlin code checks, rules in pek-platform/config/detekt.yml
 ./gradlew spotlessApply             # format the code, rules in .editorconfig
