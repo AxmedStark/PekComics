@@ -24,6 +24,10 @@ internal class PhoneComicFiles @Inject constructor(
 
     override fun title(id: ComicId): String = copies.title(id) ?: context.contentResolver.titleOf(id.key.toUri())
 
+    override fun version(id: ComicId): String? =
+        // The name of a copy is the hash of what is in it, so it never changes.
+        if (copies.title(id) != null) "copy" else context.contentResolver.versionOf(id.key.toUri())
+
     private fun fileOf(id: ComicId): ParcelFileDescriptor? = askOtherApp {
         val uri = id.key.toUri()
         // Any other kind of address could point to the app's own files.

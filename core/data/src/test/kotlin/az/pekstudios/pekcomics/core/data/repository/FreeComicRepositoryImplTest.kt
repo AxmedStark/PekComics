@@ -7,6 +7,7 @@ import az.pekstudios.pekcomics.core.archive.ComicFileOpener
 import az.pekstudios.pekcomics.core.data.comic.ComicCopies
 import az.pekstudios.pekcomics.core.data.comic.CopyLimits
 import az.pekstudios.pekcomics.core.data.comic.OpenComics
+import az.pekstudios.pekcomics.core.data.comic.SavedCovers
 import az.pekstudios.pekcomics.core.data.comic.phoneComicFiles
 import az.pekstudios.pekcomics.core.model.Comic
 import az.pekstudios.pekcomics.core.model.ComicId
@@ -140,7 +141,11 @@ class FreeComicRepositoryImplTest {
 
         val title = "Pepper&Carrot, Episode 1: The Potion of Flight"
         assertThat(open(id)).isEqualTo(PekResult.Success(Comic(id, title, pageCount = 3)))
-        assertThat(CopiedComicRepositoryImpl(copies).all.first().map { it.title }).containsExactly(title)
+        assertThat(
+            CopiedComicRepositoryImpl(copies, SavedCovers(context)).all.first().map {
+                it.title
+            },
+        ).containsExactly(title)
     }
 
     @Test
@@ -230,7 +235,7 @@ class FreeComicRepositoryImplTest {
             val id = comics.download(flight()).getOrNull()!!
             assertThat(awaitItem()).containsExactly(flight().id, id)
 
-            CopiedComicRepositoryImpl(copies).remove(id)
+            CopiedComicRepositoryImpl(copies, SavedCovers(context)).remove(id)
             assertThat(awaitItem()).isEmpty()
         }
     }

@@ -96,6 +96,7 @@ class OpenComicsTest {
             error?.let { PekResult.Failure(it) } ?: PekResult.Success(FakeComicFile().also { opened += it })
 
         override fun title(id: ComicId) = id.key
+        override fun version(id: ComicId): String? = null
     }
 
     private class FakeComicFile : ComicFile {

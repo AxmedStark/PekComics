@@ -76,4 +76,5 @@ internal class CopyFolder(private val filesDir: File) {
 }
 
 /** Only the kind of the problem, as for other apps. */
-internal fun logCopyProblem(e: IOException) = Timber.w("A copy can't be read or written: %s", e.javaClass.simpleName)
+internal fun logCopyProblem(e: IOException) =
+    Timber.w("A file of the app can't be read or written: %s", e.javaClass.simpleName)

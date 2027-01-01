@@ -1,9 +1,12 @@
 package az.pekstudios.pekcomics.core.data.repository
 
 import android.content.Context
+import androidx.core.graphics.createBitmap
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import az.pekstudios.pekcomics.core.data.comic.ComicFolder
+import az.pekstudios.pekcomics.core.data.comic.SavedCover
+import az.pekstudios.pekcomics.core.data.comic.SavedCovers
 import az.pekstudios.pekcomics.core.data.comic.TestFolderApp
 import az.pekstudios.pekcomics.core.data.comic.TestFolderApp.Companion.addressOf
 import az.pekstudios.pekcomics.core.model.ComicId
@@ -17,14 +20,17 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = [35])
 class LibraryRepositoryImplTest {
 
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val fileApp = TestFolderApp.start()
-    private val library = LibraryRepositoryImpl(ComicFolder(context))
+    private val covers = SavedCovers(context)
+    private val library = LibraryRepositoryImpl(ComicFolder(context), covers)
 
     @Test
     fun `at first no folder is chosen`() = runTest {
@@ -120,6 +126,19 @@ class LibraryRepositoryImplTest {
 
         assertThat(library.comics()).isEqualTo(PekResult.Success(null))
         assertThat(context.contentResolver.persistedUriPermissions).isEmpty()
+    }
+
+    @Test
+    fun `the saved covers go together with the folder`() = runTest {
+        suspend fun hasCoverAfter(change: suspend () -> Unit): Boolean {
+            covers.save(ComicId("a"), "1", SavedCover(createBitmap(10, 10), width = 10))
+            assertThat(covers.read(ComicId("a"), "1", width = 10)).isNotNull()
+            change()
+            return covers.read(ComicId("a"), "1", width = 10) != null
+        }
+
+        assertThat(hasCoverAfter { library.chooseFolder(addressOf("comics")) }).isFalse()
+        assertThat(hasCoverAfter { library.removeFolder() }).isFalse()
     }
 
     @Test

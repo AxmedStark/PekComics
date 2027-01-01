@@ -8,4 +8,7 @@ import az.pekstudios.platform.common.PekResult
 internal interface ComicFiles {
     fun open(id: ComicId): PekResult<ComicFile>
     fun title(id: ComicId): String
+
+    /** Another text when the file has changed. Null when nobody knows. */
+    fun version(id: ComicId): String?
 }
