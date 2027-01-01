@@ -11,6 +11,7 @@ import az.pekstudios.platform.common.PekResult
 import az.pekstudios.platform.common.flatMap
 import az.pekstudios.platform.common.map
 import az.pekstudios.platform.common.onSuccess
+import az.pekstudios.platform.otherapps.copyFile
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.StateFlow
 import java.io.File
