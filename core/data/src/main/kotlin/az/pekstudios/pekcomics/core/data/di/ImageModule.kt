@@ -34,7 +34,8 @@ internal object ImageModule {
             add(covers)
             add(ComicCoverKeyer())
         }
-        // The only pictures from the internet are the covers of the free comics. The client keeps them for a while.
+        // From the internet come only the covers of the free comics and the user's own photo.
+        // The client keeps them for a while.
         .callFactory { freeComics.get() }
         // The pages are on the phone already.
         .diskCache(null)

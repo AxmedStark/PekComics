@@ -14,9 +14,11 @@ roborazzi {
 }
 
 dependencies {
-    implementation(projects.platform.auth)
+    implementation(projects.core.domain)
 
+    testImplementation(projects.core.testing)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.coil.compose)
     testImplementation(libs.roborazzi)
     testImplementation(libs.roborazzi.compose)
 }
