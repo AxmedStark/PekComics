@@ -7,6 +7,7 @@ import az.pekstudios.platform.common.getOrNull
 import com.google.common.truth.Truth.assertThat
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
+import java.time.DayOfWeek
 import java.time.LocalDate
 
 class SampleSeriesRepositoryTest {
@@ -55,6 +56,22 @@ class SampleSeriesRepositoryTest {
         val details = repository.details(SeriesId("sample-1")).getOrNull()
 
         assertThat(details?.coming(TODAY)).isNotEmpty()
+    }
+
+    /** Or a page with the comics of a week would be empty on some days. */
+    @Test
+    fun `every week has new issues of more than one series`() = runTest {
+        (0L..6L).map(TODAY::plusDays).forEach { today ->
+            val monday = today.with(DayOfWeek.MONDAY)
+
+            listOf(monday, monday.plusWeeks(1)).forEach { start ->
+                val days = start..start.plusDays(6)
+                val issues = SampleSeriesRepository { today }.releases(days).getOrNull().orEmpty()
+
+                assertThat(issues.map { it.series }.distinct().size).isAtLeast(2)
+                assertThat(issues.all { it.issue.releaseDate!! in days }).isTrue()
+            }
+        }
     }
 
     @Test

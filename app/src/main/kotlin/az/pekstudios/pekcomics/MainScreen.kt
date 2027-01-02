@@ -5,8 +5,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationBar
@@ -23,14 +21,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 
-/** [library] and the [others]. Without those there is nothing to choose, so there is no bar either. */
+/** The first of the [tabs] is where the app starts. If it is the only one, there is no bar. */
 @Composable
-internal fun MainScreen(others: List<AppTab>, library: @Composable () -> Unit) {
-    if (others.isEmpty()) {
-        library()
+internal fun MainScreen(tabs: List<AppTab>) {
+    if (tabs.size == 1) {
+        tabs.single().content()
         return
     }
-    val tabs = listOf(AppTab(R.string.tab_comics, Icons.AutoMirrored.Filled.LibraryBooks, library)) + others
     var selected by rememberSaveable { mutableIntStateOf(0) }
     // Keeps how far each tab was scrolled.
     val savedTabs = rememberSaveableStateHolder()

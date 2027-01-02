@@ -7,6 +7,7 @@ import androidx.compose.ui.test.performClick
 import az.pekstudios.pekcomics.core.model.Issue
 import az.pekstudios.pekcomics.core.model.Series
 import az.pekstudios.pekcomics.core.model.SeriesId
+import az.pekstudios.pekcomics.core.model.SeriesIssue
 import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.ui.theme.PekTheme
 import com.google.common.truth.Truth.assertThat
@@ -30,7 +31,7 @@ class FollowingContentTest {
 
     @Test
     fun `shows what comes next, and opens its series`() {
-        show(FollowingUiState(coming = listOf(ComingIssue(duck, ISSUE)), series = listOf(duck)))
+        show(FollowingUiState(coming = listOf(SeriesIssue(duck, ISSUE)), series = listOf(duck)))
 
         compose.onNodeWithText("#4 · Jan 14, 2027").assertIsDisplayed()
         compose.onNodeWithText("Space Duck").performClick()
@@ -61,7 +62,7 @@ class FollowingContentTest {
     fun `an error does not hide the rest`() {
         show(
             FollowingUiState(
-                coming = listOf(ComingIssue(duck, ISSUE)),
+                coming = listOf(SeriesIssue(duck, ISSUE)),
                 series = listOf(duck),
                 error = DataError.Network,
             ),

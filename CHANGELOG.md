@@ -5,6 +5,10 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.38] - 2027-01-02
+### Added
+- **Home:** The dev app starts with the comics that come out this week and next week, day by day. You can show only one publisher, and a tap opens the series. With made-up comics until there is a server.
+
 ## [0.1.37] - 2027-01-02
 ### Added
 - **Privacy Policy:** The sign-in page and Profile of the dev app open a page that says which data the app uses, why, and how to delete it.

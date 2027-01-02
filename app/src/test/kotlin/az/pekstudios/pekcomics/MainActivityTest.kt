@@ -40,7 +40,8 @@ class MainActivityTest {
     private lateinit var navController: NavHostController
 
     @Test
-    fun `the app starts with the comics and asks for a folder`() {
+    fun `the comics ask for a folder`() {
+        compose.openComicsTab()
         compose.onNodeWithText("My comics").assertIsDisplayed()
         compose.waitUntil { compose.onNodeWithText("Choose a folder").isShown() }
     }
@@ -59,6 +60,7 @@ class MainActivityTest {
 
         compose.onNodeWithContentDescription("Back").performClick()
 
+        compose.openComicsTab()
         compose.onNodeWithText("My comics").assertIsDisplayed()
     }
 
@@ -68,6 +70,7 @@ class MainActivityTest {
 
         compose.runOnUiThread { repeat(2) { navController.leaveReader() } }
 
+        compose.openComicsTab()
         compose.onNodeWithText("My comics").assertIsDisplayed()
     }
 
@@ -78,6 +81,7 @@ class MainActivityTest {
         compose.runOnUiThread { navController.openReader(COMIC) }
         compose.runOnUiThread { navController.leaveReader() }
 
+        compose.openComicsTab()
         compose.onNodeWithText("My comics").assertIsDisplayed()
     }
 
@@ -87,6 +91,7 @@ class MainActivityTest {
         val proxies = ProxySelector.getDefault()
         ProxySelector.setDefault(NoInternet)
         try {
+            compose.openComicsTab()
             compose.waitUntil { compose.onNodeWithText("Free comics").isShown() }
             compose.onNodeWithText("Free comics").performClick()
             compose.waitUntil(timeoutMillis = 10_000) { compose.onNodeWithText("Retry").isShown() }

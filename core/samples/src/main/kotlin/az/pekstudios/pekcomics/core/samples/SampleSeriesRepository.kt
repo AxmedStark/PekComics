@@ -5,6 +5,7 @@ import az.pekstudios.pekcomics.core.model.Issue
 import az.pekstudios.pekcomics.core.model.Series
 import az.pekstudios.pekcomics.core.model.SeriesDetails
 import az.pekstudios.pekcomics.core.model.SeriesId
+import az.pekstudios.pekcomics.core.model.SeriesIssue
 import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.common.PekResult
 import java.time.LocalDate
@@ -26,17 +27,24 @@ class SampleSeriesRepository(private val today: () -> LocalDate = LocalDate::now
         return PekResult.Success(SeriesDetails(series, about = ABOUT, issues = issues(series)))
     }
 
-    /** One a month around [today], so that there is always something out and something coming. */
+    override suspend fun releases(days: ClosedRange<LocalDate>): PekResult<List<SeriesIssue>> = PekResult.Success(
+        sampleSeries.flatMap { series -> issues(series).map { SeriesIssue(series, it) } }
+            .filter { (_, issue) -> issue.releaseDate?.let { it in days } == true },
+    )
+
+    /** One every two weeks around [today], so that there is always something out and something coming. */
     private fun issues(series: Series): List<Issue> {
-        // Not all on the same day.
-        val next = today().plusDays(1L + sampleSeries.indexOf(series) * 3)
-        val dated = (1..ISSUES).map { Issue("$it", releaseDate = next.minusMonths((ISSUES - 1L) - it)) }
+        // On different days, so that every week has some of them.
+        val next = today().plusDays(1L + sampleSeries.indexOf(series) * 3 % DAYS_BETWEEN)
+        val dated = (1..ISSUES).map { Issue("$it", releaseDate = next.minusDays((ISSUES - 1L - it) * DAYS_BETWEEN)) }
         return dated + Issue("${ISSUES + 1}")
     }
 }
 
 /** The last two of them are not out yet. */
 private const val ISSUES = 12
+
+private const val DAYS_BETWEEN = 14
 
 private const val ABOUT = "This comic is made up. It is only here to try the app."
 

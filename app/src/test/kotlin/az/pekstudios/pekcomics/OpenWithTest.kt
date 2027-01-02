@@ -45,6 +45,7 @@ class OpenWithTest {
             waitFor("1 / 2")
             compose.onNodeWithContentDescription("Back").performClick()
 
+            compose.openComicsTab()
             waitFor("My comics")
             waitFor("Single comics")
         }
@@ -56,6 +57,7 @@ class OpenWithTest {
             waitFor("Retry")
             compose.onNodeWithContentDescription("Back").performClick()
 
+            compose.openComicsTab()
             waitFor("My comics")
         }
     }
@@ -67,6 +69,7 @@ class OpenWithTest {
         // An ActivityScenario would lose the activity, because it finds it by its first intent.
         Robolectric.buildActivity(MainActivity::class.java).use { activity ->
             activity.setup()
+            compose.openComicsTab()
             waitFor("My comics")
 
             activity.newIntent(openWith(DUCK))
@@ -81,6 +84,7 @@ class OpenWithTest {
         launch(openWith("content://files.example/gone")).use { scenario ->
             waitFor("Retry")
             compose.onNodeWithContentDescription("Back").performClick()
+            compose.openComicsTab()
             waitFor("My comics")
 
             scenario.recreate()
@@ -94,6 +98,7 @@ class OpenWithTest {
     @Test
     fun `coming back from the recent apps starts with the comics`() {
         launch(openWith("content://files.example/gone").addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY)).use {
+            compose.openComicsTab()
             waitFor("My comics")
             compose.onNodeWithText("Retry").assertDoesNotExist()
         }
@@ -104,6 +109,7 @@ class OpenWithTest {
         giveOutComic()
 
         launch(Intent()).use { scenario ->
+            compose.openComicsTab()
             waitFor("Open a comic")
             compose.onNodeWithText("Open a comic").performClick()
             scenario.answerFilePicker(Activity.RESULT_OK, Intent().setData(Uri.parse(DUCK)))
@@ -118,6 +124,7 @@ class OpenWithTest {
     @Test
     fun `leaving the file app without a choice leads back to the comics`() {
         launch(Intent()).use { scenario ->
+            compose.openComicsTab()
             waitFor("Open a comic")
             compose.onNodeWithText("Open a comic").performClick()
             scenario.answerFilePicker(Activity.RESULT_CANCELED, null)
