@@ -29,7 +29,10 @@ import java.util.zip.ZipOutputStream
 @Config(sdk = [35])
 class OpenWithTest {
 
-    @get:Rule
+    @get:Rule(order = 0)
+    val pastSignIn = PastSignInRule()
+
+    @get:Rule(order = 1)
     val compose = createEmptyComposeRule()
 
     private val app = ApplicationProvider.getApplicationContext<Application>()

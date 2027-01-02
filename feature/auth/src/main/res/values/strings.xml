@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_title" translatable="false">PekComics</string>
+    <string name="login_subtitle">Sign in to follow your comics</string>
+    <string name="login_google">Sign in with Google</string>
+    <string name="login_skip">Continue without an account</string>
+</resources>

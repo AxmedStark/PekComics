@@ -18,8 +18,7 @@ class FirebaseTest {
     @Test
     fun `firebase starts with the app`() {
         val app = ApplicationProvider.getApplicationContext<Application>()
-        // A phone starts this part with the app, Robolectric only when it is asked for.
-        app.contentResolver.acquireContentProviderClient("${app.packageName}.firebaseinitprovider")?.close()
+        startFirebase()
 
         assertThat(FirebaseApp.getApps(app)).hasSize(1)
     }

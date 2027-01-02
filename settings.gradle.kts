@@ -58,9 +58,11 @@ include(":core:ui")
 apply(from = "pek-platform/modules.settings.gradle.kts")
 
 // Features
+include(":feature:auth")
 include(":feature:following")
 include(":feature:free")
 include(":feature:library")
+include(":feature:profile")
 include(":feature:reader")
 include(":feature:search")
 include(":feature:series")

@@ -3,6 +3,7 @@ package az.pekstudios.pekcomics
 import android.content.Context
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmarks
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -35,6 +36,7 @@ internal fun seriesTabs(navController: NavController) = listOf(
     AppTab(R.string.tab_following, Icons.Default.Bookmarks) {
         FollowingScreen(onSeriesClick = navController::openSeries)
     },
+    AppTab(R.string.tab_profile, Icons.Default.Person) { ProfileTab() },
 )
 
 /** The screens that such a tab leads to. */

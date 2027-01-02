@@ -5,6 +5,11 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.33] - 2027-01-02
+### Added
+- **Sign-in:** The dev app opens with a page to sign in with Google, or to continue without an account. Comics from other apps still open at once.
+- **Profile:** A new tab to log out, or to sign in later.
+
 ## [0.1.32] - 2027-01-02
 ### Added
 - **Firebase:** The dev app is connected to the Firebase project of PekComics. The sign-in will use it. The app for Google Play does not start Firebase until there is something to sign in for.
