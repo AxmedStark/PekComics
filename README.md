@@ -24,11 +24,17 @@ whenever a pull changed the link:
 git submodule update --init
 ```
 
+Download `google-services.json` from the Firebase console into `app/`. It is
+gitignored. Without access to the project, this placeholder is enough to build and
+test, only the sign-in does not work:
+
+```bash
+cp .github/ci/firebase-placeholder.json app/google-services.json
+```
+
 ```bash
 ./gradlew assembleDevDebug
 ```
-
-No keys and no Firebase config are needed so far.
 
 ## Common commands
 
@@ -98,6 +104,12 @@ bash .github/scripts/setup-qa-build.sh <project-id> <tester email>
 
 ```bash
 base64 -i ~/.android/debug.keystore | gh secret set QA_KEYSTORE_BASE64 --env qa --repo AxmedStark/PekComics
+```
+
+5. Add the Firebase config, so that the sign-in works in the test builds:
+
+```bash
+base64 -i app/google-services.json | gh secret set GOOGLE_SERVICES_JSON_BASE64 --env qa --repo AxmedStark/PekComics
 ```
 
 ## Releases

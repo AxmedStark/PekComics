@@ -56,7 +56,7 @@
             </intent-filter>
         </activity>
 
-        <!-- Also from there. Other apps could open the first three, and the last one runs at every start. -->
+        <!-- Also from there. Other apps could open them. -->
         <activity
             android:name="com.google.firebase.auth.internal.GenericIdpActivity"
             tools:ignore="MissingClass"
@@ -67,11 +67,6 @@
             tools:node="remove" />
         <service
             android:name="com.google.android.gms.auth.api.signin.RevocationBoundService"
-            tools:ignore="MissingClass"
-            tools:node="remove" />
-        <provider
-            android:name="com.google.firebase.provider.FirebaseInitProvider"
-            android:authorities="${applicationId}.firebaseinitprovider"
             tools:ignore="MissingClass"
             tools:node="remove" />
     </application>

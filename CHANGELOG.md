@@ -5,6 +5,10 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.32] - 2027-01-02
+### Added
+- **Firebase:** The dev app is connected to the Firebase project of PekComics. The sign-in will use it. The app for Google Play does not start Firebase until there is something to sign in for.
+
 ## [0.1.31] - 2027-01-01
 ### Changed
 - **PDF and Zoom:** The code that draws the pages of a PDF and the code that zooms a page now come from pek-platform, shared with PekBooks. Nothing changes for the user.
