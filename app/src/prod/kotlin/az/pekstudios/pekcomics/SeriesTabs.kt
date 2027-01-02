@@ -7,7 +7,7 @@ import androidx.navigation.NavGraphBuilder
 // Nothing before there is a server: made-up comics must not reach Google Play.
 
 @Suppress("UnusedParameter") // The dev app needs it.
-internal fun seriesTabs(navController: NavController) = emptyList<AppTab>()
+internal fun tabsWith(library: AppTab, navController: NavController) = listOf(library)
 
 /** Nobody has to sign in, because nothing here needs an account yet. */
 @Suppress("UnusedParameter")

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="this_week">This week</string>
+    <string name="next_week">Next week</string>
+    <string name="all_publishers">All</string>
+    <string name="today">Today</string>
+    <string name="issue_from">%1$s · %2$s</string>
+    <string name="nothing_new">No new comics are known for this week.</string>
+    <string name="nothing_new_from">%1$s has no new comics this week.</string>
+    <string name="nothing_next">No new comics are known for next week.</string>
+    <string name="nothing_next_from">%1$s has no new comics next week.</string>
+</resources>

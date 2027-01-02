@@ -46,12 +46,12 @@ class TabsTest {
 
     @Test
     fun `back leads to the first tab`() {
-        compose.onNodeWithText("Search").performClick()
-        compose.onNodeWithText("My comics").assertDoesNotExist()
+        compose.onNodeWithText("Comics").performClick()
+        compose.onNodeWithText("This week").assertDoesNotExist()
 
         compose.runOnUiThread { compose.activity.onBackPressedDispatcher.onBackPressed() }
 
-        compose.onNodeWithText("My comics").assertIsDisplayed()
+        compose.onNodeWithText("This week").assertIsDisplayed()
     }
 
     @Test

@@ -27,6 +27,7 @@ dependencies {
     "devImplementation"(projects.core.samples)
     "devImplementation"(projects.feature.auth)
     "devImplementation"(projects.feature.following)
+    "devImplementation"(projects.feature.home)
     "devImplementation"(projects.feature.profile)
     "devImplementation"(projects.feature.search)
     "devImplementation"(projects.feature.series)

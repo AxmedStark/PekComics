@@ -1,5 +1,7 @@
 package az.pekstudios.pekcomics
 
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.LibraryBooks
 import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
@@ -31,13 +33,14 @@ internal fun NavGraphBuilder.pekComicsScreens(navController: NavController) {
 
     composable<LibraryRoute> {
         SignInFirst(navController) {
-            MainScreen(seriesTabs(navController)) {
+            val library = AppTab(R.string.tab_comics, Icons.AutoMirrored.Filled.LibraryBooks) {
                 LibraryScreen(
                     onComicClick = navController::openReader,
                     onFileChosen = navController::openFile,
                     onFreeComics = navController::openFreeComics,
                 )
             }
+            MainScreen(tabsWith(library, navController))
         }
     }
 
@@ -58,7 +61,7 @@ internal fun NavGraphBuilder.pekComicsScreens(navController: NavController) {
     }
 }
 
-/** Whatever was open is closed, so the way back always leads to the comics. */
+/** Whatever was open is closed, so the way back always leads to the tabs. */
 internal fun NavController.openFile(address: String) {
     navigate(OpenFileRoute(address)) {
         popUpTo<LibraryRoute>()

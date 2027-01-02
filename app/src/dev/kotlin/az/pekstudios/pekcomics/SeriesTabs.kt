@@ -3,6 +3,7 @@ package az.pekstudios.pekcomics
 import android.content.Context
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bookmarks
+import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.navigation.NavController
@@ -15,6 +16,7 @@ import az.pekstudios.pekcomics.core.model.SeriesId
 import az.pekstudios.pekcomics.core.samples.SampleFollowRepository
 import az.pekstudios.pekcomics.core.samples.SampleSeriesRepository
 import az.pekstudios.pekcomics.feature.following.FollowingScreen
+import az.pekstudios.pekcomics.feature.home.HomeScreen
 import az.pekstudios.pekcomics.feature.profile.PrivacyScreen
 import az.pekstudios.pekcomics.feature.search.SearchScreen
 import az.pekstudios.pekcomics.feature.series.SeriesScreen
@@ -34,8 +36,10 @@ internal data class SeriesRoute(val seriesKey: String)
 @Serializable
 internal data object PrivacyRoute
 
-/** The tabs that need a server. Until there is one, the dev app fills them with made-up comics. */
-internal fun seriesTabs(navController: NavController) = listOf(
+/** The [library] and the tabs that need a server. Until there is one, the dev app fills them with made-up comics. */
+internal fun tabsWith(library: AppTab, navController: NavController) = listOf(
+    AppTab(R.string.tab_home, Icons.Default.Home) { HomeScreen(onSeriesClick = navController::openSeries) },
+    library,
     AppTab(R.string.tab_search, Icons.Default.Search) { SearchScreen(onSeriesClick = navController::openSeries) },
     AppTab(R.string.tab_following, Icons.Default.Bookmarks) {
         FollowingScreen(onSeriesClick = navController::openSeries)

@@ -39,7 +39,7 @@ class SignInFirstTest {
         launch(Intent()).use {
             waitFor("Sign in with Google")
 
-            compose.onNodeWithText("My comics").assertDoesNotExist()
+            compose.onNodeWithText("This week").assertDoesNotExist()
             compose.onAllNodes(hasClickAction()).assertCountEquals(2)
             compose.onNodeWithText("Privacy policy").assertHasClickAction()
         }

@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import az.pekstudios.pekcomics.core.model.Issue
 import az.pekstudios.pekcomics.core.model.Series
 import az.pekstudios.pekcomics.core.model.SeriesId
+import az.pekstudios.pekcomics.core.model.SeriesIssue
 import az.pekstudios.pekcomics.core.ui.SeriesCard
 import az.pekstudios.pekcomics.core.ui.label
 import az.pekstudios.pekcomics.core.ui.releaseText
@@ -117,9 +118,9 @@ private val frog = Series(SeriesId("2"), "Moon Frog", publisher = "Sample Comics
 @Composable
 internal fun FollowingPreview() = PekTheme {
     val coming = listOf(
-        ComingIssue(frog, Issue("8", releaseDate = LocalDate.of(2027, 1, 7))),
-        ComingIssue(duck, Issue("4", "The Way Home", LocalDate.of(2027, 1, 14))),
-        ComingIssue(duck, Issue("5")),
+        SeriesIssue(frog, Issue("8", releaseDate = LocalDate.of(2027, 1, 7))),
+        SeriesIssue(duck, Issue("4", "The Way Home", LocalDate.of(2027, 1, 14))),
+        SeriesIssue(duck, Issue("5")),
     )
     Surface { FollowingContent(FollowingUiState(coming = coming, series = listOf(frog, duck)), {}, {}) }
 }
