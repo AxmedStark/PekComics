@@ -11,4 +11,7 @@ interface FollowRepository {
     val followed: Flow<Set<SeriesId>>
 
     suspend fun setFollowed(id: SeriesId, isFollowed: Boolean): PekResult<Unit>
+
+    /** For a user who leaves for good. */
+    suspend fun unfollowAll(): PekResult<Unit>
 }

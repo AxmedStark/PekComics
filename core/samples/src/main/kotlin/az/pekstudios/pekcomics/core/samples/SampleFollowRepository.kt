@@ -27,8 +27,13 @@ class SampleFollowRepository(private val file: File) : FollowRepository {
         .onStart { mutex.withLock { load() } }
         .filterNotNull()
 
-    override suspend fun setFollowed(id: SeriesId, isFollowed: Boolean): PekResult<Unit> = mutex.withLock {
-        val changed = if (isFollowed) load() + id else load() - id
+    override suspend fun setFollowed(id: SeriesId, isFollowed: Boolean): PekResult<Unit> =
+        change { if (isFollowed) it + id else it - id }
+
+    override suspend fun unfollowAll(): PekResult<Unit> = change { emptySet() }
+
+    private suspend fun change(transform: (Set<SeriesId>) -> Set<SeriesId>): PekResult<Unit> = mutex.withLock {
+        val changed = transform(load())
         try {
             withContext(Dispatchers.IO) { file.writeText(changed.joinToString("\n") { it.key }) }
             saved.value = changed

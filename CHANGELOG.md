@@ -5,6 +5,10 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.35] - 2027-01-02
+### Added
+- **Delete Account:** The profile page deletes your account and the list of series you follow, after you confirm it with Google. Your comics stay on the phone. Only in the dev app.
+
 ## [0.1.34] - 2027-01-02
 ### Added
 - **Profile:** The tab is a real profile page now: your photo, name and email, how many series you follow, and how many comics and pages you have read. Only in the dev app.
