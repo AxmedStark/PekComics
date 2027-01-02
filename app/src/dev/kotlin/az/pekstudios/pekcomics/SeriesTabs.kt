@@ -15,6 +15,7 @@ import az.pekstudios.pekcomics.core.model.SeriesId
 import az.pekstudios.pekcomics.core.samples.SampleFollowRepository
 import az.pekstudios.pekcomics.core.samples.SampleSeriesRepository
 import az.pekstudios.pekcomics.feature.following.FollowingScreen
+import az.pekstudios.pekcomics.feature.profile.PrivacyScreen
 import az.pekstudios.pekcomics.feature.search.SearchScreen
 import az.pekstudios.pekcomics.feature.series.SeriesScreen
 import dagger.Module
@@ -30,13 +31,16 @@ import javax.inject.Singleton
 @Serializable
 internal data class SeriesRoute(val seriesKey: String)
 
+@Serializable
+internal data object PrivacyRoute
+
 /** The tabs that need a server. Until there is one, the dev app fills them with made-up comics. */
 internal fun seriesTabs(navController: NavController) = listOf(
     AppTab(R.string.tab_search, Icons.Default.Search) { SearchScreen(onSeriesClick = navController::openSeries) },
     AppTab(R.string.tab_following, Icons.Default.Bookmarks) {
         FollowingScreen(onSeriesClick = navController::openSeries)
     },
-    AppTab(R.string.tab_profile, Icons.Default.Person) { ProfileTab() },
+    AppTab(R.string.tab_profile, Icons.Default.Person) { ProfileTab(navController::openPrivacy) },
 )
 
 /** The screens that such a tab leads to. */
@@ -47,11 +51,22 @@ internal fun NavGraphBuilder.seriesScreens(navController: NavController) {
             onBackClick = { navController.popBackStack<SeriesRoute>(inclusive = true) },
         )
     }
+
+    composable<PrivacyRoute> {
+        PrivacyScreen(onBackClick = { navController.popBackStack<PrivacyRoute>(inclusive = true) })
+    }
 }
 
 /** A second quick tap does not open it twice. */
 private fun NavController.openSeries(id: SeriesId) {
     navigate(SeriesRoute(id.key)) {
+        launchSingleTop = true
+    }
+}
+
+/** From the sign-in page too: it can be read before there is an account. */
+internal fun NavController.openPrivacy() {
+    navigate(PrivacyRoute) {
         launchSingleTop = true
     }
 }

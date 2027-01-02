@@ -5,6 +5,11 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.37] - 2027-01-02
+### Added
+- **Privacy Policy:** The sign-in page and Profile of the dev app open a page that says which data the app uses, why, and how to delete it.
+- **Credits:** Profile of the dev app names the author of the free comics and the library that opens CBR files, with links to their licenses.
+
 ## [0.1.36] - 2027-01-02
 ### Removed
 - **Going On Without An Account:** The dev app always asks you to sign in first, as PekSeries does. A comic from another app still opens without it.
