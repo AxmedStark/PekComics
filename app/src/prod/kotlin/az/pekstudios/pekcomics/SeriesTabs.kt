@@ -10,8 +10,9 @@ import androidx.navigation.NavGraphBuilder
 internal fun seriesTabs(navController: NavController) = emptyList<AppTab>()
 
 /** Nobody has to sign in, because nothing here needs an account yet. */
+@Suppress("UnusedParameter")
 @Composable
-internal fun SignInFirst(content: @Composable () -> Unit) = content()
+internal fun SignInFirst(navController: NavController, content: @Composable () -> Unit) = content()
 
 @Suppress("UnusedParameter", "UnusedReceiverParameter")
 internal fun NavGraphBuilder.seriesScreens(navController: NavController) = Unit

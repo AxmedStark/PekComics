@@ -11,6 +11,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -29,15 +30,15 @@ import az.pekstudios.platform.ui.theme.PekTheme
 
 /** The first page of the app, until the user has signed in. */
 @Composable
-fun LoginScreen(viewModel: LoginViewModel) {
+fun LoginScreen(viewModel: LoginViewModel, onPrivacyPolicy: () -> Unit) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    LoginContent(uiState, onSignIn = { viewModel.signIn(context) })
+    LoginContent(uiState, onSignIn = { viewModel.signIn(context) }, onPrivacyPolicy = onPrivacyPolicy)
 }
 
 @Composable
-internal fun LoginContent(uiState: LoginUiState, onSignIn: () -> Unit) {
+internal fun LoginContent(uiState: LoginUiState, onSignIn: () -> Unit, onPrivacyPolicy: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -72,17 +73,22 @@ internal fun LoginContent(uiState: LoginUiState, onSignIn: () -> Unit) {
                 modifier = Modifier.padding(top = 16.dp),
             )
         }
+        TextButton(onClick = onPrivacyPolicy, modifier = Modifier.padding(top = 16.dp)) {
+            Text(stringResource(R.string.login_privacy_policy), color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
     }
 }
 
 @Preview
 @Composable
 internal fun LoginPreview() = PekTheme {
-    Surface { LoginContent(LoginUiState(), onSignIn = {}) }
+    Surface { LoginContent(LoginUiState(), onSignIn = {}, onPrivacyPolicy = {}) }
 }
 
 @Preview
 @Composable
 internal fun LoginFailedPreview() = PekTheme {
-    Surface { LoginContent(LoginUiState(error = DataError.Auth.GoogleUnavailable), onSignIn = {}) }
+    Surface {
+        LoginContent(LoginUiState(error = DataError.Auth.GoogleUnavailable), onSignIn = {}, onPrivacyPolicy = {})
+    }
 }

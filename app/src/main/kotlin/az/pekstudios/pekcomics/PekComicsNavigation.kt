@@ -30,7 +30,7 @@ internal fun NavGraphBuilder.pekComicsScreens(navController: NavController) {
     seriesScreens(navController)
 
     composable<LibraryRoute> {
-        SignInFirst {
+        SignInFirst(navController) {
             MainScreen(seriesTabs(navController)) {
                 LibraryScreen(
                     onComicClick = navController::openReader,

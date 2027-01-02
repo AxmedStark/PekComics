@@ -1,6 +1,7 @@
 package az.pekstudios.pekcomics.feature.auth
 
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -35,14 +36,24 @@ class LoginContentTest {
     }
 
     @Test
-    fun `while Google is asked there is nothing to tap`() {
+    fun `the privacy policy can be read before signing in`() {
+        show(LoginUiState())
+
+        compose.onNodeWithText("Privacy policy").performClick()
+
+        assertThat(taps).containsExactly("privacy")
+    }
+
+    @Test
+    fun `while Google is asked there is no second sign-in`() {
         show(LoginUiState(isSubmitting = true))
 
         compose.onNodeWithText("Sign in with Google").assertDoesNotExist()
-        compose.onAllNodes(hasClickAction()).assertCountEquals(0)
+        compose.onAllNodes(hasClickAction()).assertCountEquals(1)
+        compose.onNodeWithText("Privacy policy").assertHasClickAction()
     }
 
     private fun show(state: LoginUiState) = compose.setContent {
-        PekTheme { LoginContent(state, onSignIn = { taps += "in" }) }
+        PekTheme { LoginContent(state, onSignIn = { taps += "in" }, onPrivacyPolicy = { taps += "privacy" }) }
     }
 }

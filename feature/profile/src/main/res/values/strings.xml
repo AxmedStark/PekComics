@@ -8,4 +8,27 @@
     <string name="profile_pages">PAGES READ</string>
     <string name="profile_log_out">Log Out</string>
     <string name="profile_delete_account">Delete account</string>
+    <string name="profile_privacy_policy">Privacy policy</string>
+    <string name="profile_credits">Credits</string>
+
+    <!-- Names stay the same in every language. -->
+    <string name="credits_david_revoy" translatable="false">David Revoy</string>
+    <string name="credits_cc_by" translatable="false">CC BY 4.0</string>
+    <string name="credits_libarchive" translatable="false">libarchive</string>
+    <string name="credits_free_comic">Pepper&amp;Carrot, a free comic by</string>
+    <string name="credits_cbr">CBR files are opened with</string>
+
+    <string name="privacy_comics_title">Your comics</string>
+    <string name="privacy_comics">Your comic files stay on your phone. The app never uploads them, their names, or how far you have read.</string>
+    <string name="privacy_account_title">Your account</string>
+    <string name="privacy_account">You sign in with Google. Firebase, a service of Google, keeps your name, your email address and the link to your photo, so the app knows that it is you. Like every online service, it can also see your IP address.</string>
+    <string name="privacy_series_title">Series you follow</string>
+    <string name="privacy_series">The list is kept on this phone only.</string>
+    <string name="privacy_free_title">Free comics</string>
+    <string name="privacy_free">The free comics come from peppercarrot.com. When you look at them or download one, that website can see your IP address, but not who you are.</string>
+    <string name="privacy_ads_title">Ads and tracking</string>
+    <string name="privacy_ads">There are no ads. The app does not record what you do in it, and your data is not sold.</string>
+    <string name="privacy_delete_title">Deleting</string>
+    <string name="privacy_delete">\"Delete account\" in your profile deletes your account and the list of series you follow. Removing the app from your phone also removes your reading progress and the downloaded comics.</string>
+    <string name="privacy_date">Last changed on January 2, 2027</string>
 </resources>

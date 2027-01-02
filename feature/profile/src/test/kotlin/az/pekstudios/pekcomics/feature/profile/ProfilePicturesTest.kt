@@ -39,4 +39,7 @@ class ProfilePicturesTest {
 
     @Test
     fun `the whole page`() = captureRoboImage("src/test/pictures/profile.png") { ProfilePreview() }
+
+    @Test
+    fun `the privacy policy`() = captureRoboImage("src/test/pictures/privacy.png") { PrivacyPreview() }
 }

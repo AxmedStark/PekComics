@@ -107,6 +107,18 @@ class TabsTest {
         compose.onNodeWithText("Jane Doe").assertIsDisplayed()
     }
 
+    @Test
+    fun `the privacy policy leads back to the profile`() {
+        compose.onNodeWithText("Profile").performClick()
+        waitFor { compose.onNodeWithText("Privacy policy") }
+        compose.onNodeWithText("Privacy policy").performClick()
+        waitFor { compose.onNodeWithText("Your comics") }
+
+        compose.onNodeWithContentDescription("Back").performClick()
+
+        waitFor { compose.onNodeWithText("Jane Doe") }
+    }
+
     private fun waitFor(node: () -> SemanticsNodeInteraction) = compose.waitUntil(timeoutMillis = 5_000) {
         runCatching { node().assertIsDisplayed() }.isSuccess
     }

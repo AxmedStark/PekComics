@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertHasClickAction
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -39,7 +40,21 @@ class SignInFirstTest {
             waitFor("Sign in with Google")
 
             compose.onNodeWithText("My comics").assertDoesNotExist()
-            compose.onAllNodes(hasClickAction()).assertCountEquals(1)
+            compose.onAllNodes(hasClickAction()).assertCountEquals(2)
+            compose.onNodeWithText("Privacy policy").assertHasClickAction()
+        }
+    }
+
+    @Test
+    fun `the privacy policy can be read before signing in, and leads nowhere else`() {
+        launch(Intent()).use {
+            waitFor("Privacy policy")
+            compose.onNodeWithText("Privacy policy").performClick()
+            waitFor("Your comics")
+
+            compose.onNodeWithContentDescription("Back").performClick()
+
+            waitFor("Sign in with Google")
         }
     }
 
