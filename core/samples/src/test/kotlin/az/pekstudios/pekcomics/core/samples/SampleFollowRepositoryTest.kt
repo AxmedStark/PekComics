@@ -39,6 +39,18 @@ class SampleFollowRepositoryTest {
     }
 
     @Test
+    fun `nothing is left after following none any more`() = runTest {
+        val repository = SampleFollowRepository(file)
+        repository.setFollowed(DUCK, isFollowed = true)
+        repository.setFollowed(FROG, isFollowed = true)
+
+        assertThat(repository.unfollowAll().isSuccess).isTrue()
+
+        assertThat(repository.followed.first()).isEmpty()
+        assertThat(SampleFollowRepository(file).followed.first()).isEmpty()
+    }
+
+    @Test
     fun `a change that can't be saved is not shown`() = runTest {
         // A folder can't be written like a file.
         val repository = SampleFollowRepository(folder.root)

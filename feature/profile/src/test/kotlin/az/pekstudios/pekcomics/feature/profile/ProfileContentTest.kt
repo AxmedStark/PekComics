@@ -27,6 +27,7 @@ class ProfileContentTest {
         show(isSignedIn = false)
 
         compose.onNodeWithText("Log Out").assertDoesNotExist()
+        compose.onNodeWithText("Delete account").assertDoesNotExist()
         compose.onNodeWithText("Sign in").performClick()
 
         assertThat(taps).containsExactly("in")
@@ -40,6 +41,15 @@ class ProfileContentTest {
         compose.onNodeWithText("Log Out").performClick()
 
         assertThat(taps).containsExactly("out")
+    }
+
+    @Test
+    fun `only who is signed in can delete the account`() {
+        show(isSignedIn = true)
+
+        compose.onNodeWithText("Delete account").performClick()
+
+        assertThat(taps).containsExactly("delete")
     }
 
     @Test
@@ -69,7 +79,12 @@ class ProfileContentTest {
 
     private fun show(isSignedIn: Boolean, state: ProfileUiState = ProfileUiState()) = compose.setContent {
         PekTheme {
-            ProfileContent(state, isSignedIn, "1.2.3", onSignIn = { taps += "in" }, onLogOut = { taps += "out" })
+            ProfileContent(state, isSignedIn, "1.2.3", onSignIn = {
+                taps += "in"
+            }, onLogOut = { taps += "out" }, onDeleteAccount = {
+                taps +=
+                    "delete"
+            })
         }
     }
 }

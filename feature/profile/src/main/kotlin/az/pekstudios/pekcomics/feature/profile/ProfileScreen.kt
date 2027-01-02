@@ -14,7 +14,10 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ExitToApp
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -37,13 +40,14 @@ fun ProfileScreen(
     isSignedIn: Boolean,
     onSignIn: () -> Unit,
     onLogOut: () -> Unit,
+    onDeleteAccount: () -> Unit,
     viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val appVersion = remember(context) { context.appVersion() }
 
-    ProfileContent(uiState, isSignedIn, appVersion, onSignIn, onLogOut)
+    ProfileContent(uiState, isSignedIn, appVersion, onSignIn, onLogOut, onDeleteAccount)
 }
 
 @Composable
@@ -53,6 +57,7 @@ internal fun ProfileContent(
     appVersion: String,
     onSignIn: () -> Unit,
     onLogOut: () -> Unit,
+    onDeleteAccount: () -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Column(
@@ -64,16 +69,29 @@ internal fun ProfileContent(
             if (isSignedIn) AccountHeader(uiState.account ?: UserAccount(), header) else NoAccountHeader(header)
             Stats(uiState)
         }
-        val button = Modifier.fillMaxWidth().padding(vertical = 12.dp)
         if (isSignedIn) {
-            PekOutlinedButton(
-                text = stringResource(R.string.profile_log_out),
-                onClick = onLogOut,
-                modifier = button,
-                icon = Icons.AutoMirrored.Filled.ExitToApp,
-            )
+            AccountButtons(onLogOut, onDeleteAccount)
         } else {
-            PekButton(stringResource(R.string.profile_sign_in), onClick = onSignIn, modifier = button)
+            PekButton(
+                text = stringResource(R.string.profile_sign_in),
+                onClick = onSignIn,
+                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun AccountButtons(onLogOut: () -> Unit, onDeleteAccount: () -> Unit) {
+    Column(modifier = Modifier.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        PekOutlinedButton(
+            text = stringResource(R.string.profile_log_out),
+            onClick = onLogOut,
+            modifier = Modifier.fillMaxWidth(),
+            icon = Icons.AutoMirrored.Filled.ExitToApp,
+        )
+        TextButton(onClick = onDeleteAccount) {
+            Text(stringResource(R.string.profile_delete_account), color = MaterialTheme.colorScheme.error)
         }
     }
 }
@@ -99,7 +117,7 @@ private fun Context.appVersion(): String =
 @Preview
 @Composable
 internal fun SignedOutPreview() = PekTheme {
-    Surface { ProfileContent(ProfileUiState(), isSignedIn = false, "1.0.0", onSignIn = {}, onLogOut = {}) }
+    Surface { ProfileContent(ProfileUiState(), isSignedIn = false, "1.0.0", {}, {}, {}) }
 }
 
 @Preview
@@ -107,5 +125,5 @@ internal fun SignedOutPreview() = PekTheme {
 internal fun SignedInPreview() = PekTheme {
     val account = UserAccount("Jane Doe", "jane@example.com", "https://example.com/photo.jpg")
     val uiState = ProfileUiState(account, followedSeries = 12, finishedComics = 34, readPages = 1_280)
-    Surface { ProfileContent(uiState, isSignedIn = true, "1.0.0", onSignIn = {}, onLogOut = {}) }
+    Surface { ProfileContent(uiState, isSignedIn = true, "1.0.0", {}, {}, {}) }
 }

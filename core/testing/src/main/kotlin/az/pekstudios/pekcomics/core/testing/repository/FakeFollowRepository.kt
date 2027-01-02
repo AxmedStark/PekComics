@@ -18,4 +18,14 @@ class FakeFollowRepository : FollowRepository {
         followed.value = if (isFollowed) followed.value + id else followed.value - id
         return PekResult.Success(Unit)
     }
+
+    /** Runs before [unfollowAll] does anything, to keep it waiting. */
+    var beforeUnfollowAll: suspend () -> Unit = {}
+
+    override suspend fun unfollowAll(): PekResult<Unit> {
+        beforeUnfollowAll()
+        error?.let { return PekResult.Failure(it) }
+        followed.value = emptySet()
+        return PekResult.Success(Unit)
+    }
 }
