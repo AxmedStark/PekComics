@@ -43,8 +43,9 @@ jobs:
 
       # Every runner would make its own debug key. With one fixed key a new build
       # installs over the last one.
-      - name: Check the settings and restore the test key
+      - name: Check the settings and restore the Firebase config and the test key
         env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
           QA_KEYSTORE_BASE64: ${{ secrets.QA_KEYSTORE_BASE64 }}
           GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ vars.GCP_WORKLOAD_IDENTITY_PROVIDER }}
           GCP_QA_SERVICE_ACCOUNT: ${{ vars.GCP_QA_SERVICE_ACCOUNT }}
@@ -52,12 +53,13 @@ jobs:
           FIREBASE_APP_ID_PROD: ${{ vars.FIREBASE_APP_ID_PROD }}
         run: |
           set -euo pipefail
-          for name in QA_KEYSTORE_BASE64 GCP_WORKLOAD_IDENTITY_PROVIDER GCP_QA_SERVICE_ACCOUNT FIREBASE_APP_ID_DEV FIREBASE_APP_ID_PROD; do
+          for name in GOOGLE_SERVICES_JSON_BASE64 QA_KEYSTORE_BASE64 GCP_WORKLOAD_IDENTITY_PROVIDER GCP_QA_SERVICE_ACCOUNT FIREBASE_APP_ID_DEV FIREBASE_APP_ID_PROD; do
             if [ -z "${!name}" ]; then
               echo "::error::${name} is not set. See 'Test builds for QA' in README.md."
               exit 1
             fi
           done
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | tr -d '\r\n ' | base64 --decode > app/google-services.json
           mkdir -p ~/.android
           printf '%s' "$QA_KEYSTORE_BASE64" | tr -d '\r\n ' | base64 --decode > ~/.android/debug.keystore
 
@@ -102,4 +104,4 @@ jobs:
 
       - name: Clean up secrets from the runner
         if: always()
-        run: rm -f ~/.android/debug.keystore
+        run: rm -f app/google-services.json ~/.android/debug.keystore

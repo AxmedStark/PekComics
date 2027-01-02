@@ -2,7 +2,9 @@ plugins {
     alias(libs.plugins.pek.android.application)
     alias(libs.plugins.pek.android.application.compose)
     alias(libs.plugins.pek.android.hilt)
+    alias(libs.plugins.pek.android.firebase)
     alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.google.services)
 }
 
 android {
@@ -35,5 +37,6 @@ dependencies {
     testImplementation(projects.platform.testing)
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.firebase.auth)
     testImplementation(libs.robolectric)
 }
