@@ -8,11 +8,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
@@ -29,17 +27,17 @@ import az.pekstudios.platform.ui.component.PekLoadingView
 import az.pekstudios.platform.ui.component.toUserMessage
 import az.pekstudios.platform.ui.theme.PekTheme
 
-/** The first page of the app, until the user has signed in or goes on without an account. */
+/** The first page of the app, until the user has signed in. */
 @Composable
 fun LoginScreen(viewModel: LoginViewModel) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
-    LoginContent(uiState, onSignIn = { viewModel.signIn(context) }, onSkip = viewModel::continueWithoutAccount)
+    LoginContent(uiState, onSignIn = { viewModel.signIn(context) })
 }
 
 @Composable
-internal fun LoginContent(uiState: LoginUiState, onSignIn: () -> Unit, onSkip: () -> Unit) {
+internal fun LoginContent(uiState: LoginUiState, onSignIn: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -74,25 +72,17 @@ internal fun LoginContent(uiState: LoginUiState, onSignIn: () -> Unit, onSkip: (
                 modifier = Modifier.padding(top = 16.dp),
             )
         }
-        TextButton(
-            onClick = onSkip,
-            enabled = !uiState.isSubmitting,
-            modifier = Modifier.padding(top = 16.dp),
-            colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.onSurfaceVariant),
-        ) {
-            Text(stringResource(R.string.login_skip))
-        }
     }
 }
 
 @Preview
 @Composable
 internal fun LoginPreview() = PekTheme {
-    Surface { LoginContent(LoginUiState(), onSignIn = {}, onSkip = {}) }
+    Surface { LoginContent(LoginUiState(), onSignIn = {}) }
 }
 
 @Preview
 @Composable
 internal fun LoginFailedPreview() = PekTheme {
-    Surface { LoginContent(LoginUiState(error = DataError.Auth.GoogleUnavailable), onSignIn = {}, onSkip = {}) }
+    Surface { LoginContent(LoginUiState(error = DataError.Auth.GoogleUnavailable), onSignIn = {}) }
 }

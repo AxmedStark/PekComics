@@ -13,30 +13,24 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 data class LoginUiState(val isSubmitting: Boolean = false, val error: DataError? = null)
 
-enum class SignInState { SignedIn, WithoutAccount, AskUser }
-
 @HiltViewModel
 class LoginViewModel @Inject constructor(
     private val authRepository: AuthRepository,
     private val googleAccountPicker: GoogleAccountPicker,
-    private val skippedSignIn: SkippedSignIn,
 ) : ViewModel() {
 
-    val signInState: StateFlow<SignInState> = authRepository.isSignedIn
-        .combine(skippedSignIn.isSkipped, ::stateOf)
-        .stateIn(
-            scope = viewModelScope,
-            started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
-            // Known at once, or the sign-in page would flash at every start.
-            initialValue = stateOf(authRepository.isSignedInNow(), skippedSignIn.isSkipped.value),
-        )
+    val isSignedIn: StateFlow<Boolean> = authRepository.isSignedIn.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(STOP_TIMEOUT_MS),
+        // Known at once, or the sign-in page would flash at every start.
+        initialValue = authRepository.isSignedInNow(),
+    )
 
     private val _uiState = MutableStateFlow(LoginUiState())
     val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
@@ -55,14 +49,6 @@ class LoginViewModel @Inject constructor(
         }
     }
 
-    fun continueWithoutAccount() {
-        _uiState.value = LoginUiState()
-        skippedSignIn.set(true)
-    }
-
-    /** For who went on without an account and wants one now. */
-    fun openSignIn() = skippedSignIn.set(false)
-
     fun logOut() {
         viewModelScope.launch {
             authRepository.signOut()
@@ -74,10 +60,4 @@ class LoginViewModel @Inject constructor(
     private companion object {
         const val STOP_TIMEOUT_MS = 5_000L
     }
-}
-
-private fun stateOf(isSignedIn: Boolean, isSkipped: Boolean) = when {
-    isSignedIn -> SignInState.SignedIn
-    isSkipped -> SignInState.WithoutAccount
-    else -> SignInState.AskUser
 }

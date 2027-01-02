@@ -3,7 +3,6 @@
     <string name="login_title" translatable="false">PekComics</string>
     <string name="login_subtitle">Sign in to follow your comics</string>
     <string name="login_google">Sign in with Google</string>
-    <string name="login_skip">Continue without an account</string>
 
     <string name="delete_account_title">Delete your account?</string>
     <string name="delete_account_about">This deletes your account and the list of series you follow. It can\'t be undone. The comics on this phone stay.</string>

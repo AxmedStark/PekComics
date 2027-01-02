@@ -1,24 +1,18 @@
 package az.pekstudios.pekcomics.feature.auth
 
-import android.app.Application
 import android.content.Context
-import androidx.test.core.app.ApplicationProvider
 import app.cash.turbine.test
 import az.pekstudios.platform.common.DataError
 import az.pekstudios.platform.common.PekResult
 import az.pekstudios.platform.testing.FakeAuthRepository
 import az.pekstudios.platform.testing.MainDispatcherRule
 import com.google.common.truth.Truth.assertThat
+import io.mockk.mockk
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.test.runTest
 import org.junit.Rule
 import org.junit.Test
-import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
-import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [35])
 class LoginViewModelTest {
 
     @get:Rule
@@ -26,21 +20,20 @@ class LoginViewModelTest {
 
     private val auth = FakeAuthRepository()
     private val googleAccounts = FakeGoogleAccountPicker()
-    private val context: Context = ApplicationProvider.getApplicationContext<Application>()
+    private val context: Context = mockk()
 
-    /** With a new [SkippedSignIn], as after a start of the app. */
-    private fun viewModel() = LoginViewModel(auth, googleAccounts, SkippedSignIn(context))
+    private fun viewModel() = LoginViewModel(auth, googleAccounts)
 
     @Test
     fun `the first open asks the user to sign in, and the chosen account does`() = runTest {
         googleAccounts.result = PekResult.Success("token-1")
         val viewModel = viewModel()
 
-        viewModel.signInState.test {
-            assertThat(awaitItem()).isEqualTo(SignInState.AskUser)
+        viewModel.isSignedIn.test {
+            assertThat(awaitItem()).isFalse()
             viewModel.signIn(context)
 
-            assertThat(awaitItem()).isEqualTo(SignInState.SignedIn)
+            assertThat(awaitItem()).isTrue()
         }
         assertThat(auth.googleCalls).containsExactly("token-1")
         assertThat(viewModel.uiState.value).isEqualTo(LoginUiState())
@@ -51,46 +44,7 @@ class LoginViewModelTest {
     fun `who is signed in already is known from the start`() {
         auth.setSignedIn(true)
 
-        assertThat(viewModel().signInState.value).isEqualTo(SignInState.SignedIn)
-    }
-
-    @Test
-    fun `who goes on without an account is not asked at the next start`() = runTest {
-        val viewModel = viewModel()
-
-        viewModel.signInState.test {
-            assertThat(awaitItem()).isEqualTo(SignInState.AskUser)
-            viewModel.continueWithoutAccount()
-
-            assertThat(awaitItem()).isEqualTo(SignInState.WithoutAccount)
-        }
-        assertThat(viewModel().signInState.value).isEqualTo(SignInState.WithoutAccount)
-    }
-
-    @Test
-    fun `who has no account can sign in later`() = runTest {
-        viewModel().continueWithoutAccount()
-        val viewModel = viewModel()
-
-        viewModel.signInState.test {
-            assertThat(awaitItem()).isEqualTo(SignInState.WithoutAccount)
-            viewModel.openSignIn()
-
-            assertThat(awaitItem()).isEqualTo(SignInState.AskUser)
-        }
-    }
-
-    @Test
-    fun `an old error is gone when the sign-in page opens again`() {
-        googleAccounts.result = PekResult.Failure(DataError.Network)
-        val viewModel = viewModel()
-        viewModel.signIn(context)
-        assertThat(viewModel.uiState.value).isEqualTo(LoginUiState(error = DataError.Network))
-
-        viewModel.continueWithoutAccount()
-        viewModel.openSignIn()
-
-        assertThat(viewModel.uiState.value).isEqualTo(LoginUiState())
+        assertThat(viewModel().isSignedIn.value).isTrue()
     }
 
     @Test
@@ -146,11 +100,11 @@ class LoginViewModelTest {
         auth.setSignedIn(true)
         val viewModel = viewModel()
 
-        viewModel.signInState.test {
-            assertThat(awaitItem()).isEqualTo(SignInState.SignedIn)
+        viewModel.isSignedIn.test {
+            assertThat(awaitItem()).isTrue()
             viewModel.logOut()
 
-            assertThat(awaitItem()).isEqualTo(SignInState.AskUser)
+            assertThat(awaitItem()).isFalse()
         }
         assertThat(auth.signOutCallCount).isEqualTo(1)
         assertThat(googleAccounts.forgetCount).isEqualTo(1)

@@ -1,7 +1,8 @@
 package az.pekstudios.pekcomics.feature.auth
 
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
-import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -34,23 +35,14 @@ class LoginContentTest {
     }
 
     @Test
-    fun `the app can be used without an account`() {
-        show(LoginUiState())
-
-        compose.onNodeWithText("Continue without an account").performClick()
-
-        assertThat(taps).containsExactly("skip")
-    }
-
-    @Test
     fun `while Google is asked there is nothing to tap`() {
         show(LoginUiState(isSubmitting = true))
 
         compose.onNodeWithText("Sign in with Google").assertDoesNotExist()
-        compose.onNodeWithText("Continue without an account").assertIsNotEnabled()
+        compose.onAllNodes(hasClickAction()).assertCountEquals(0)
     }
 
     private fun show(state: LoginUiState) = compose.setContent {
-        PekTheme { LoginContent(state, onSignIn = { taps += "in" }, onSkip = { taps += "skip" }) }
+        PekTheme { LoginContent(state, onSignIn = { taps += "in" }) }
     }
 }

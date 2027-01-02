@@ -48,14 +48,6 @@ internal fun AccountHeader(account: UserAccount, modifier: Modifier = Modifier) 
 }
 
 @Composable
-internal fun NoAccountHeader(modifier: Modifier = Modifier) = Header(
-    photoUrl = null,
-    title = stringResource(R.string.profile_no_account),
-    text = stringResource(R.string.profile_why_sign_in),
-    modifier = modifier,
-)
-
-@Composable
 private fun Header(photoUrl: String?, title: String, text: String?, modifier: Modifier = Modifier) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally) {
         UserPhoto(

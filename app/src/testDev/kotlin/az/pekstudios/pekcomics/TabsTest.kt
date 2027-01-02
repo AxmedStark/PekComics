@@ -84,13 +84,27 @@ class TabsTest {
     }
 
     @Test
-    fun `who has no account can sign in from the profile`() {
+    fun `the profile shows who is signed in, and logging out leads to the sign-in page`() {
         compose.onNodeWithText("Profile").performClick()
-        waitFor { compose.onNodeWithText("No account") }
+        waitFor { compose.onNodeWithText("Jane Doe") }
+        compose.onNodeWithText("jane@example.com").assertIsDisplayed()
 
-        compose.onNodeWithText("Sign in").performClick()
+        compose.onNodeWithText("Log Out").performClick()
 
         waitFor { compose.onNodeWithText("Sign in with Google") }
+    }
+
+    @Test
+    fun `the account is not deleted without a question`() {
+        compose.onNodeWithText("Profile").performClick()
+        waitFor { compose.onNodeWithText("Delete account") }
+
+        compose.onNodeWithText("Delete account").performClick()
+        waitFor { compose.onNodeWithText("Delete your account?") }
+        compose.onNodeWithText("Cancel").performClick()
+
+        compose.onNodeWithText("Delete your account?").assertDoesNotExist()
+        compose.onNodeWithText("Jane Doe").assertIsDisplayed()
     }
 
     private fun waitFor(node: () -> SemanticsNodeInteraction) = compose.waitUntil(timeoutMillis = 5_000) {
