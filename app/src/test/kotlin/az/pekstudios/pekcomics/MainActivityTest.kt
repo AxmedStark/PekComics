@@ -31,7 +31,10 @@ import java.net.URI
 @Config(sdk = [35])
 class MainActivityTest {
 
-    @get:Rule
+    @get:Rule(order = 0)
+    val pastSignIn = PastSignInRule()
+
+    @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
 
     private lateinit var navController: NavHostController

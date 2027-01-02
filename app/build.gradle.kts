@@ -25,9 +25,13 @@ dependencies {
 
     // Search shows made-up comics until there is a server, so only testers get it.
     "devImplementation"(projects.core.samples)
+    "devImplementation"(projects.feature.auth)
     "devImplementation"(projects.feature.following)
+    "devImplementation"(projects.feature.profile)
     "devImplementation"(projects.feature.search)
     "devImplementation"(projects.feature.series)
+    "devImplementation"(projects.platform.auth)
+    "devImplementation"(libs.androidx.hilt.lifecycle.viewmodel.compose)
 
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.material.icons.extended)

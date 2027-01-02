@@ -20,7 +20,10 @@ import org.robolectric.annotation.Config
 @Suppress("FunctionNaming") // detekt knows only the folder "test".
 class TabsTest {
 
-    @get:Rule
+    @get:Rule(order = 0)
+    val pastSignIn = PastSignInRule()
+
+    @get:Rule(order = 1)
     val compose = createAndroidComposeRule<MainActivity>()
 
     @Test
@@ -78,6 +81,16 @@ class TabsTest {
         compose.onNodeWithText("Following").performClick()
 
         waitFor { compose.onNodeWithText("#11 ·", substring = true) }
+    }
+
+    @Test
+    fun `who has no account can sign in from the profile`() {
+        compose.onNodeWithText("Profile").performClick()
+        waitFor { compose.onNodeWithText("You use PekComics without an account.") }
+
+        compose.onNodeWithText("Sign in").performClick()
+
+        waitFor { compose.onNodeWithText("Sign in with Google") }
     }
 
     private fun waitFor(node: () -> SemanticsNodeInteraction) = compose.waitUntil(timeoutMillis = 5_000) {

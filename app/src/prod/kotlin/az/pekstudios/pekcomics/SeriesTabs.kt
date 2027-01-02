@@ -1,5 +1,6 @@
 package az.pekstudios.pekcomics
 
+import androidx.compose.runtime.Composable
 import androidx.navigation.NavController
 import androidx.navigation.NavGraphBuilder
 
@@ -7,6 +8,10 @@ import androidx.navigation.NavGraphBuilder
 
 @Suppress("UnusedParameter") // The dev app needs it.
 internal fun seriesTabs(navController: NavController) = emptyList<AppTab>()
+
+/** Nobody has to sign in, because nothing here needs an account yet. */
+@Composable
+internal fun SignInFirst(content: @Composable () -> Unit) = content()
 
 @Suppress("UnusedParameter", "UnusedReceiverParameter")
 internal fun NavGraphBuilder.seriesScreens(navController: NavController) = Unit
