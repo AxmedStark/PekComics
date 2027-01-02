@@ -86,7 +86,7 @@ class TabsTest {
     @Test
     fun `who has no account can sign in from the profile`() {
         compose.onNodeWithText("Profile").performClick()
-        waitFor { compose.onNodeWithText("You use PekComics without an account.") }
+        waitFor { compose.onNodeWithText("No account") }
 
         compose.onNodeWithText("Sign in").performClick()
 

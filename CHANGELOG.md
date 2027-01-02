@@ -5,6 +5,10 @@ All notable changes to PekComics will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.34] - 2027-01-02
+### Added
+- **Profile:** The tab is a real profile page now: your photo, name and email, how many series you follow, and how many comics and pages you have read. Only in the dev app.
+
 ## [0.1.33] - 2027-01-02
 ### Added
 - **Sign-in:** The dev app opens with a page to sign in with Google, or to continue without an account. Comics from other apps still open at once.
