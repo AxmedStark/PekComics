@@ -30,32 +30,23 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import az.pekstudios.platform.common.UserAccount
-import az.pekstudios.platform.ui.component.PekButton
 import az.pekstudios.platform.ui.component.PekOutlinedButton
 import az.pekstudios.platform.ui.theme.PekTheme
 
-/** [isSignedIn] is known before the account is. [onSignIn] leads to the sign-in page. */
+/** For who is signed in; nobody else gets this far. */
 @Composable
-fun ProfileScreen(
-    isSignedIn: Boolean,
-    onSignIn: () -> Unit,
-    onLogOut: () -> Unit,
-    onDeleteAccount: () -> Unit,
-    viewModel: ProfileViewModel = hiltViewModel(),
-) {
+fun ProfileScreen(onLogOut: () -> Unit, onDeleteAccount: () -> Unit, viewModel: ProfileViewModel = hiltViewModel()) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val context = LocalContext.current
     val appVersion = remember(context) { context.appVersion() }
 
-    ProfileContent(uiState, isSignedIn, appVersion, onSignIn, onLogOut, onDeleteAccount)
+    ProfileContent(uiState, appVersion, onLogOut, onDeleteAccount)
 }
 
 @Composable
 internal fun ProfileContent(
     uiState: ProfileUiState,
-    isSignedIn: Boolean,
     appVersion: String,
-    onSignIn: () -> Unit,
     onLogOut: () -> Unit,
     onDeleteAccount: () -> Unit,
 ) {
@@ -65,19 +56,11 @@ internal fun ProfileContent(
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             TitleRow(appVersion)
-            val header = Modifier.padding(vertical = 24.dp)
-            if (isSignedIn) AccountHeader(uiState.account ?: UserAccount(), header) else NoAccountHeader(header)
+            // Not known for a moment after the page opens.
+            AccountHeader(uiState.account ?: UserAccount(), modifier = Modifier.padding(vertical = 24.dp))
             Stats(uiState)
         }
-        if (isSignedIn) {
-            AccountButtons(onLogOut, onDeleteAccount)
-        } else {
-            PekButton(
-                text = stringResource(R.string.profile_sign_in),
-                onClick = onSignIn,
-                modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
-            )
-        }
+        AccountButtons(onLogOut, onDeleteAccount)
     }
 }
 
@@ -116,14 +99,8 @@ private fun Context.appVersion(): String =
 
 @Preview
 @Composable
-internal fun SignedOutPreview() = PekTheme {
-    Surface { ProfileContent(ProfileUiState(), isSignedIn = false, "1.0.0", {}, {}, {}) }
-}
-
-@Preview
-@Composable
-internal fun SignedInPreview() = PekTheme {
+internal fun ProfilePreview() = PekTheme {
     val account = UserAccount("Jane Doe", "jane@example.com", "https://example.com/photo.jpg")
     val uiState = ProfileUiState(account, followedSeries = 12, finishedComics = 34, readPages = 1_280)
-    Surface { ProfileContent(uiState, isSignedIn = true, "1.0.0", {}, {}, {}) }
+    Surface { ProfileContent(uiState, "1.0.0", onLogOut = {}, onDeleteAccount = {}) }
 }

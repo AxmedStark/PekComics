@@ -8,16 +8,15 @@ import az.pekstudios.pekcomics.feature.auth.DeleteAccountDialog
 import az.pekstudios.pekcomics.feature.auth.DeleteAccountViewModel
 import az.pekstudios.pekcomics.feature.auth.LoginScreen
 import az.pekstudios.pekcomics.feature.auth.LoginViewModel
-import az.pekstudios.pekcomics.feature.auth.SignInState
 import az.pekstudios.pekcomics.feature.profile.ProfileScreen
 
-/** Shows the sign-in page in place of [content] until the user has chosen. */
+/** Shows the sign-in page in place of [content] until somebody is signed in. */
 @Composable
 internal fun SignInFirst(content: @Composable () -> Unit) {
     val viewModel: LoginViewModel = hiltViewModel()
-    val state by viewModel.signInState.collectAsStateWithLifecycle()
+    val isSignedIn by viewModel.isSignedIn.collectAsStateWithLifecycle()
 
-    if (state == SignInState.AskUser) LoginScreen(viewModel) else content()
+    if (isSignedIn) content() else LoginScreen(viewModel)
 }
 
 /** Has the same view model as [SignInFirst], because both belong to the same screen. */
@@ -25,11 +24,8 @@ internal fun SignInFirst(content: @Composable () -> Unit) {
 internal fun ProfileTab() {
     val viewModel: LoginViewModel = hiltViewModel()
     val deleteAccountViewModel: DeleteAccountViewModel = hiltViewModel()
-    val state by viewModel.signInState.collectAsStateWithLifecycle()
 
     ProfileScreen(
-        isSignedIn = state == SignInState.SignedIn,
-        onSignIn = viewModel::openSignIn,
         onLogOut = viewModel::logOut,
         onDeleteAccount = deleteAccountViewModel::open,
     )

@@ -38,8 +38,5 @@ class ProfilePicturesTest {
     fun `forget the blue square`() = Coil.reset()
 
     @Test
-    fun `nobody is signed in`() = captureRoboImage("src/test/pictures/signed_out.png") { SignedOutPreview() }
-
-    @Test
-    fun `somebody is signed in`() = captureRoboImage("src/test/pictures/signed_in.png") { SignedInPreview() }
+    fun `the whole page`() = captureRoboImage("src/test/pictures/profile.png") { ProfilePreview() }
 }

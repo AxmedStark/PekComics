@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.stateIn
 import javax.inject.Inject
 
 data class ProfileUiState(
-    /** Null without an account. */
+    /** Null until it is known. */
     val account: UserAccount? = null,
     val followedSeries: Int = 0,
     val finishedComics: Int = 0,

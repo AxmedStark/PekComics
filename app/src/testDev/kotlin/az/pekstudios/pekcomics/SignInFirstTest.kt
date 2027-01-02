@@ -3,7 +3,9 @@ package az.pekstudios.pekcomics
 import android.app.Application
 import android.content.Intent
 import android.net.Uri
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -32,15 +34,12 @@ class SignInFirstTest {
     fun setUp() = startFirebase()
 
     @Test
-    fun `the app opens with the sign-in page, and goes on without an account`() {
+    fun `the app opens with the sign-in page, and there is no way around it`() {
         launch(Intent()).use {
             waitFor("Sign in with Google")
+
             compose.onNodeWithText("My comics").assertDoesNotExist()
-
-            compose.onNodeWithText("Continue without an account").performClick()
-
-            waitFor("My comics")
-            compose.onNodeWithText("Sign in with Google").assertDoesNotExist()
+            compose.onAllNodes(hasClickAction()).assertCountEquals(1)
         }
     }
 

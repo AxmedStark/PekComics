@@ -23,29 +23,17 @@ class ProfileContentTest {
     private val taps = mutableListOf<String>()
 
     @Test
-    fun `who has no account can sign in`() {
-        show(isSignedIn = false)
+    fun `the user can log out`() {
+        show()
 
-        compose.onNodeWithText("Log Out").assertDoesNotExist()
-        compose.onNodeWithText("Delete account").assertDoesNotExist()
-        compose.onNodeWithText("Sign in").performClick()
-
-        assertThat(taps).containsExactly("in")
-    }
-
-    @Test
-    fun `who is signed in can log out`() {
-        show(isSignedIn = true)
-
-        compose.onNodeWithText("Sign in").assertDoesNotExist()
         compose.onNodeWithText("Log Out").performClick()
 
         assertThat(taps).containsExactly("out")
     }
 
     @Test
-    fun `only who is signed in can delete the account`() {
-        show(isSignedIn = true)
+    fun `the user can delete the account`() {
+        show()
 
         compose.onNodeWithText("Delete account").performClick()
 
@@ -55,36 +43,22 @@ class ProfileContentTest {
     @Test
     fun `the page shows the account, the numbers and the version`() {
         val account = UserAccount("Jane Doe", "jane@example.com")
-        show(isSignedIn = true, ProfileUiState(account, followedSeries = 12, finishedComics = 34, readPages = 567))
+        show(ProfileUiState(account, followedSeries = 12, finishedComics = 34, readPages = 567))
 
         listOf("Jane Doe", "jane@example.com", "12", "34", "567", "v1.2.3")
             .forEach { compose.onNodeWithText(it).assertIsDisplayed() }
-        compose.onNodeWithText("No account").assertDoesNotExist()
     }
 
     @Test
     fun `without a name the email takes its place`() {
-        show(isSignedIn = true, ProfileUiState(UserAccount(email = "jane@example.com")))
+        show(ProfileUiState(UserAccount(email = "jane@example.com")))
 
         compose.onNodeWithText("jane@example.com").assertIsDisplayed()
     }
 
-    @Test
-    fun `who has no account sees why to sign in`() {
-        show(isSignedIn = false)
-
-        compose.onNodeWithText("No account").assertIsDisplayed()
-        compose.onNodeWithText("Sign in to see your name and photo here.").assertIsDisplayed()
-    }
-
-    private fun show(isSignedIn: Boolean, state: ProfileUiState = ProfileUiState()) = compose.setContent {
+    private fun show(state: ProfileUiState = ProfileUiState()) = compose.setContent {
         PekTheme {
-            ProfileContent(state, isSignedIn, "1.2.3", onSignIn = {
-                taps += "in"
-            }, onLogOut = { taps += "out" }, onDeleteAccount = {
-                taps +=
-                    "delete"
-            })
+            ProfileContent(state, "1.2.3", onLogOut = { taps += "out" }, onDeleteAccount = { taps += "delete" })
         }
     }
 }
